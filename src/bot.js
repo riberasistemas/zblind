@@ -414,7 +414,8 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
       await reply(chatId, caption);
     }
     const lines = ['<b>Dirección</b> (mantén el dedo encima para copiarla):', `<code>${R.esc(cfg.donateAddress)}</code>`];
-    if (!cfg.donateViewKey) return reply(chatId, [...lines, '', 'Es una dirección blindada: tu donación es privada. Gracias de corazón 💛'].join('\n'));
+    const giveth = cfg.donateGiveth ? ['', `¿Prefieres donar en ETH o en dólares digitales? También estamos en Giveth: ${R.esc(cfg.donateGiveth)}`] : [];
+    if (!cfg.donateViewKey) return reply(chatId, [...lines, '', 'Es una dirección blindada: tu donación es privada. Gracias de corazón 💛', ...giveth].join('\n'));
     return reply(chatId, [
       ...lines,
       '',
@@ -422,6 +423,7 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
       `<code>${R.esc(cfg.donateViewKey)}</code>`,
       '',
       'Se pega en una cartera que admita importar claves de visualización. Así compruebas que lo donado llega de verdad.',
+      ...giveth,
     ].join('\n'));
   }
 

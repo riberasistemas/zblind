@@ -260,7 +260,7 @@ test('donaciones: botón en el inicio y /donar con dirección blindada, con o si
   assert.match(off.last(1), /no recoge donaciones/);
   assert.ok(!off.bot.commands.some((c) => c.command === 'donar'));
 
-  const on = setup({ cfg: { donateAddress: ADDR } });
+  const on = setup({ cfg: { donateAddress: ADDR, donateGiveth: 'https://giveth.io/project/zblind-learn-zcash-in-spanish' } });
   await on.msg(2, '/start');
   await on.msg(2, 'hola');
   const kb = on.to(2).flatMap((m) => m.reply_markup?.inline_keyboard ?? []).flat();
@@ -269,6 +269,7 @@ test('donaciones: botón en el inicio y /donar con dirección blindada, con o si
   await on.tap(2, 'x:donar');
   assert.ok(on.last(2).includes(ADDR));
   assert.match(on.last(2), /privada/);
+  assert.match(on.last(2), /giveth\.io\/project\/zblind/);
   assert.ok(on.bot.commands.some((c) => c.command === 'donar'));
   await on.msg(2, '💛 Donar');
   assert.ok(on.last(2).includes(ADDR));
