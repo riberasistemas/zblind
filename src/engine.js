@@ -72,7 +72,13 @@ export function createEngine({ db, cfg, data = { fetchRates, fetchCandles, fetch
         if (!users.has(al.user_id)) users.set(al.user_id, await db.getUser(al.user_id));
         const c = countryOf(users.get(al.user_id));
         const cur = { ...c, currencyName: al.currency === c.currency ? c.currencyName : al.currency };
-        out.push([al.user_id, withCountry(c, () => R.T.alertHit(al, ASSETS[al.asset], now_, cur))]);
+        // Justo después de serle útil, y como mucho una vez al mes por persona: una línea para apoyar a Zblind
+        let ask = '';
+        if (cfg.donateAddress) {
+          const last = Number(await db.kvGet(`donask:${al.user_id}`)) || 0;
+          if (now - last > 30 * 86400e3) { ask = R.T.donateAsk; await db.kvSet(`donask:${al.user_id}`, now); }
+        }
+        out.push([al.user_id, withCountry(c, () => R.T.alertHit(al, ASSETS[al.asset], now_, cur)) + ask]);
       }
       await db.deleteAlerts(hits.map(([al]) => al.id));
     }

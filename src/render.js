@@ -86,13 +86,13 @@ export function lesson(i) {
   const l = LESSONS[i];
   return `🎓 <b>${l.title}</b>  <i>(${i + 1}/${LESSONS.length})</i>\n\n${l.text.join('\n')}`;
 }
-export function lessonButtons(i) {
+export function lessonButtons(i, canDonate = false) {
   const row = [];
   if (i > 0) row.push({ text: '⬅️ Anterior', callback_data: `l:${i - 1}` });
   if (i < LESSONS.length - 1) row.push({ text: 'Siguiente ➡️', callback_data: `l:${i + 1}` });
   // En la última: guía de privacidad y pedir opinión, que es lo que más nos ayuda a mejorar
   const end = i === LESSONS.length - 1
-    ? [[{ text: '🛡️ Guía de privacidad', callback_data: 'x:privacy' }], [{ text: '🎥 Sigue con vídeos y artículos de la comunidad', callback_data: 'x:comunidad' }], [{ text: '💬 ¿Qué te ha parecido? Cuéntamelo', callback_data: 'set:feedback' }]]
+    ? [...(canDonate ? [[{ text: '💛 Apoya a Zblind con ZEC', callback_data: 'x:donar' }]] : []), [{ text: '🛡️ Guía de privacidad', callback_data: 'x:privacy' }], [{ text: '🎥 Sigue con vídeos y artículos de la comunidad', callback_data: 'x:comunidad' }], [{ text: '💬 ¿Qué te ha parecido? Cuéntamelo', callback_data: 'set:feedback' }]]
     : i === 4 ? [[{ text: '💵 Dólares digitales y compra entre particulares', callback_data: 'dd:0' }]] : [];
   return { reply_markup: { inline_keyboard: [row, ...end, [{ text: '❓ Tengo una duda', callback_data: 'x:duda' }, { text: '📚 Índice del curso', callback_data: 'l:idx' }]].filter((r) => r.length) } };
 }
@@ -186,6 +186,7 @@ export const T = {
   alertSet: (id, asset, op, p, c) => `🔔 Hecho (alerta #${id}): te aviso cuando ${asset.name} ${op === '>' ? 'pase de' : 'baje de'} ${money(p, c)}.`,
   alertAlready: (asset, op, p, c) => `${asset.name} ya está ${op === '>' ? 'por encima' : 'por debajo'} de ${money(p, c)}. ¿Quieres poner otro precio?`,
   alertTooMany: (n) => `Tienes ${n} alertas, el máximo. Borra alguna en «🔔 Mis alertas».`,
+  donateAsk: '\n\n💛 ¿Te ha servido el aviso? Zblind es gratis y sin anuncios: con lo que quieras en ZEC lo mantienes vivo → /donar',
   alertHit: (al, asset, now, c) => `🔔 <b>${asset.name} ${al.op === '>' ? 'ha pasado de' : 'ha bajado de'} ${money(al.price, c)}</b>\nAhora: ${money(now, c)}.\n\n<i>${DISCLAIMER}</i>`,
   noAlerts: 'No tienes ninguna alerta. Una alerta es un aviso que te mando cuando el precio llega a la cifra que elijas.',
   alertDeleted: (id) => `Alerta #${id} borrada.`,

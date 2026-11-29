@@ -147,7 +147,7 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
     const n = Math.max(0, Math.min(LESSONS.length - 1, i));
     if (n > (user.lesson ?? 0)) await db.setLesson(user.id, n);
     await db.setSeen(user.id, n + 1);
-    return reply(chatId, R.lesson(n), R.lessonButtons(n));
+    return reply(chatId, R.lesson(n), R.lessonButtons(n, canDonate));
   }
 
   /** «No lo entiendo»: la última lección, otra vez y más fácil, con un ejemplo de la vida diaria. */
@@ -157,7 +157,7 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
     if (left < 0) return reply(chatId, T.limitAI(cfg.aiQuestionsPerDay));
     const plain = l.text.join('\n').replace(/<[^>]+>/g, '');
     const r = await answer(ai, `No he entendido esta lección. Explícamela otra vez con palabras más sencillas y un ejemplo de la vida diaria:\n${l.title}\n${plain}`, countryOf(user));
-    return reply(chatId, r ? `🎓 <b>${R.esc(l.title)}</b>, más fácil:\n\n${R.esc(r)}` : T.aiFail, R.lessonButtons(user.lesson ?? 0));
+    return reply(chatId, r ? `🎓 <b>${R.esc(l.title)}</b>, más fácil:\n\n${R.esc(r)}` : T.aiFail, R.lessonButtons(user.lesson ?? 0, canDonate));
   }
 
   // --- alertas ---

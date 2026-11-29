@@ -274,3 +274,36 @@ test('donaciones: botón en el inicio y /donar con dirección blindada, con o si
   assert.ok(on.last(2).includes(ADDR));
   assert.equal(quickIntent('💬 Comunidad').intent, 'community');
 });
+
+test('donaciones: el aviso de alerta pide apoyo como mucho una vez al mes, y la última lección lleva el botón', async () => {
+  const ADDR = 'u1ntftklzh058vctx5lujjq43qj74nvx6awyxfgxfwwssftmtghafgkg8mcm54z5txkkw05pv74r2vtt6uke8gv0q6qkc7yl4a7rczalfc85yahz9k7jvs0tp82ducu5gsexznz5x7vg0vqrknmmrsfg3evsnmkzpy6h83zj4qs5u27xrf';
+  const s = setup({ cfg: { donateAddress: ADDR } });
+  await s.tick();
+  await s.msg(4, '/start');
+  await s.tap(4, 'tz:es');
+  await s.msg(4, 'avísame si zcash pasa de 1.100');
+  s.setZec(1300);
+  s.at(T0 + 2 * 60_000);
+  await s.tick();
+  await s.msg(4, 'avísame si zcash pasa de 1.400');
+  s.setZec(1700);
+  s.at(T0 + 4 * 60_000);
+  await s.tick();
+  const hits = s.to(4).filter((m) => /ha pasado de/.test(m.text));
+  assert.equal(hits.length, 2);
+  assert.equal(hits.filter((m) => /\/donar/.test(m.text)).length, 1); // dos avisos el mismo mes: una sola petición
+  await s.tap(4, `l:${LESSONS.length - 1}`);
+  const kb = s.to(4).at(-1).reply_markup.inline_keyboard.flat();
+  assert.ok(kb.some((b) => b.callback_data === 'x:donar'));
+  // Sin dirección de donaciones, ni línea ni botón
+  const off = setup();
+  await off.tick();
+  await off.msg(5, '/start');
+  await off.tap(5, 'tz:es');
+  await off.msg(5, 'avísame si zcash pasa de 1.100');
+  off.setZec(1300);
+  off.at(T0 + 2 * 60_000);
+  await off.tick();
+  assert.ok(off.to(5).some((m) => /ha pasado de/.test(m.text)));
+  assert.ok(!off.to(5).some((m) => /\/donar/.test(m.text)));
+});
