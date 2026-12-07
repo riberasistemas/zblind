@@ -73,10 +73,16 @@ test('usuario nuevo de México: instrucciones fijadas, país, precio en pesos, c
   await s.tick();
   await s.msg(1, '/start ig');
   assert.ok(s.calls.some((c) => c.method === 'pinChatMessage'));
+  // Sin muro del país: directo a la primera lección
+  assert.match(s.last(1), /1\. ¿Qué es Zcash\?/);
+  assert.ok(!s.to(1).some((m) => /[Dd]esde qué país/.test(m.text || '')));
+  await s.msg(1, '💰 Precio');
+  assert.match(s.last(1), /dólares/);
+  assert.ok(JSON.stringify(s.calls.at(-1)).includes('set:country'));
+  await s.tap(1, 'set:country');
   assert.match(s.last(1), /[Dd]esde qué país/);
   await s.tap(1, 'tz:mx');
-  assert.match(s.to(1).at(-2).text, /Zcash \(ZEC\)[\s\S]*18,500 pesos mexicanos[\s\S]*Maya Protocol/);
-  assert.match(s.last(1), /1\. ¿Qué es Zcash\?/);
+  assert.match(s.last(1), /Zcash \(ZEC\)[\s\S]*18,500 pesos mexicanos[\s\S]*Maya Protocol/);
   await s.msg(1, '/start');
   assert.match(s.last(1), /Por dónde empiezo/);
   await s.msg(1, '🎓 Aprende Zcash');
@@ -307,4 +313,15 @@ test('donaciones: el aviso de alerta pide apoyo como mucho una vez al mes, y la 
   await off.tick();
   assert.ok(off.to(5).some((m) => /ha pasado de/.test(m.text)));
   assert.ok(!off.to(5).some((m) => /\/donar/.test(m.text)));
+});
+
+test('pódcast: t.me/ZblindBot?start=podcast saluda, guarda el origen y abre la primera lección', async () => {
+  const s = setup();
+  await s.tick();
+  await s.msg(21, '/start podcast');
+  const texts = s.to(21).map((m) => m.text || '');
+  assert.ok(texts.some((t) => /pódcast de Zcash en Español/.test(t)));
+  assert.match(s.last(21), /1\. ¿Qué es Zcash\?/);
+  await s.msg(21, '/start podcast');
+  assert.equal(s.to(21).filter((m) => /pódcast de Zcash/.test(m.text || '')).length, 1); // el saludo, solo la primera vez
 });

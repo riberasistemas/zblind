@@ -20,7 +20,8 @@ export const COUNTRIES = [
 ];
 export const ZONES = [...new Map(COUNTRIES.map((c) => [c.tz, { id: c.id, tz: c.tz }])).values()];
 export const countryById = (id) => COUNTRIES.find((c) => c.id === id) || null;
-export const countryOf = (u) => countryById(u?.country) || COUNTRIES.find((c) => c.tz === u?.tz) || COUNTRIES[0];
+// Sin país elegido: dólares (la mayoría llega de Latinoamérica); el huso guardado solo cuenta si no es el de por defecto
+export const countryOf = (u) => countryById(u?.country) || (u?.tz && u.tz !== 'Europe/Madrid' && COUNTRIES.find((c) => c.tz === u.tz)) || countryById('ot');
 
 // Activos: Zcash y Bitcoin (para comparar). Velas de Coinbase en dólares.
 export const ASSETS = {

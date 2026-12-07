@@ -84,7 +84,9 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
     const chg = (await kvJson(`chg:${id}`))?.chg ?? null;
     const maya = id === 'ZEC' ? await kvJson('maya') : null;
     const btcRatio = id === 'ZEC' ? rates.BTC : null;
-    return reply(chatId, R.priceCard({ asset: ASSETS[id], rates, chg, country, maya, btcRatio }), assetButtons(id));
+    const extra = assetButtons(id);
+    if (!user.country) extra.reply_markup.inline_keyboard.push([{ text: '🌎 Verlo en la moneda de mi país', callback_data: 'set:country' }]);
+    return reply(chatId, R.priceCard({ asset: ASSETS[id], rates, chg, country, maya, btcRatio }), extra);
   }
 
   async function cmdNodes(chatId, user) {
@@ -496,10 +498,7 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
       await db.setCountry(user.id, c.id, c.tz);
       return withCountry(c, async () => {
         await reply(chatId, T.zoneSet(c));
-        if (!user.country) {
-          await cmdPrice(chatId, { ...user, country: c.id, tz: c.tz }, 'ZEC');
-          return firstSteps(chatId, user);
-        }
+        if (!user.country) return cmdPrice(chatId, { ...user, country: c.id, tz: c.tz }, 'ZEC');
       });
     }
     return withCountry(countryOf(user), async () => {
@@ -578,8 +577,9 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
       case 'start':
         if (/^[A-Za-z0-9_-]{1,64}$/.test(arg)) await db.setSource(user.id, arg.toLowerCase());
         await sendInstructions(chatId, true);
-        if (!user.country) return reply(chatId, T.askZone, zoneButtons());
         if (/^cobrar$/i.test(arg)) return startCobro(chatId, user); // enlace t.me/ZblindBot?start=cobrar
+        // Sin preguntar el país al entrar (ahí se iba gente): directo a la primera lección; el país, cuando haga falta
+        if (/^podcast$/i.test(arg) && !user.seen) await reply(chatId, T.podcastHello);
         return firstSteps(chatId, user);
       case 'ayuda': case 'help': return sendInstructions(chatId);
       case 'precio': return cmdPrice(chatId, user, /btc|bitcoin/i.test(arg) ? 'BTC' : 'ZEC');
