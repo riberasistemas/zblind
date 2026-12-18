@@ -6,6 +6,10 @@
 
 > Sin Premium, sin pagos y sin publicidad. Información y formación, no consejo de inversión.
 
+## Apoya el proyecto
+
+Zblind vive de donaciones. Página oficial del proyecto en Giveth: [Zblind: learn Zcash in Spanish](https://giveth.io/project/zblind-learn-zcash-in-spanish). Campaña en ZEC con el total comprobado en público: [ZecFund](https://zecfund.me/f/zblind-learn-zcash-in-spanish-free-and-ad-free). Dentro del bot, el botón «💛 Donar».
+
 ## Qué hace
 
 | | |
