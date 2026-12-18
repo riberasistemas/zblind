@@ -1,19 +1,19 @@
 // Conversación de Zblind: botones, texto libre (reglas + IA), curso, alertas, ajustes y opinión. Sin pagos.
 
 import { ASSETS, COUNTRIES, countryById, countryOf } from './config.js';
-import { LESSONS, LESSON_DOLARES } from './lessons.js';
+import { LESSONS, LESSON_DOLARES, LESSON_CUANTICA } from './lessons.js';
 import * as R from './render.js';
 import { T } from './render.js';
 import { madrid } from './time.js';
 import { message } from './telegram.js';
 import { withCountry } from './region.js';
 import { quickIntent, answer, parseNumber, currencyIn } from './nlu.js';
-import { fetchRates, fetchCandles, fetchMaya, fetchNetwork, fetchNodes } from './market.js';
+import { fetchRates, fetchCandles, fetchMaya, fetchNetwork } from './market.js';
 import * as C from './copias.js';
 import * as Z from './cobro.js';
 import { qrPng } from './qr.js';
 
-export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { fetchRates, fetchCandles, fetchMaya, fetchNetwork, fetchNodes }, http = (...a) => fetch(...a) }) {
+export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { fetchRates, fetchCandles, fetchMaya, fetchNetwork }, http = (...a) => fetch(...a) }) {
   const reply = (chatId, text, extra = {}) => api.call('sendMessage', message(chatId, text, extra));
   const notifyAdmins = (text) => Promise.allSettled(cfg.adminIds.map((id) => reply(id, text)));
   const fresh = (x, ms) => x && clock() - x.at < ms;
@@ -89,19 +89,8 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
     return reply(chatId, R.priceCard({ asset: ASSETS[id], rates, chg, country, maya, btcRatio }), extra);
   }
 
-  async function cmdNodes(chatId, user) {
-    let n = await kvJson('nodos');
-    if (!fresh(n, 30 * 60_000)) {
-      try {
-        n = { ...(await data.fetchNodes()), at: clock() };
-        await db.kvSet('nodos', JSON.stringify(n));
-      } catch (e) {
-        console.error('[nodos]', e.message);
-      }
-    }
-    if (!n?.list?.length) return reply(chatId, T.noNodes);
-    return reply(chatId, R.nodesCard(n, n.at, countryOf(user).tz));
-  }
+  const cmdNodes = (chatId) => reply(chatId, R.nodesCard());
+
 
   async function cmdNetwork(chatId, user) {
     const n = await network();
@@ -147,19 +136,26 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
 
   async function sendLesson(chatId, user, i) {
     const n = Math.max(0, Math.min(LESSONS.length - 1, i));
-    if (n > (user.lesson ?? 0)) await db.setLesson(user.id, n);
+    // lesson = la última que ha abierto (para «no lo entiendo»); seen = hasta dónde llegó (no baja nunca)
+    const firstFinish = n === LESSONS.length - 1 && (user.seen ?? 0) < LESSONS.length;
+    await db.setLesson(user.id, n);
     await db.setSeen(user.id, n + 1);
-    return reply(chatId, R.lesson(n), R.lessonButtons(n, canDonate));
+    const out = await reply(chatId, R.lesson(n), R.lessonButtons(n, canDonate));
+    // La primera vez que llega al final: diploma y un botón para pasarle el curso a alguien
+    if (firstFinish) await reply(chatId, R.diploma(user.first_name, clock(), countryOf(user).tz), R.inviteButton());
+    return out;
   }
 
   /** «No lo entiendo»: la última lección, otra vez y más fácil, con un ejemplo de la vida diaria. */
   async function explainSimpler(chatId, user, now) {
-    const l = LESSONS[user.lesson ?? 0];
+    // La última lección que ha abierto (puede haber vuelto atrás), no la más lejana a la que llegó
+    const cur = Math.max(0, Math.min(LESSONS.length - 1, user.lesson ?? 0));
+    const l = LESSONS[cur];
     const left = await db.consumeUse(user.id, madrid(now, countryOf(user).tz).date, cfg.aiQuestionsPerDay);
     if (left < 0) return reply(chatId, T.limitAI(cfg.aiQuestionsPerDay));
     const plain = l.text.join('\n').replace(/<[^>]+>/g, '');
     const r = await answer(ai, `No he entendido esta lección. Explícamela otra vez con palabras más sencillas y un ejemplo de la vida diaria:\n${l.title}\n${plain}`, countryOf(user));
-    return reply(chatId, r ? `🎓 <b>${R.esc(l.title)}</b>, más fácil:\n\n${R.esc(r)}` : T.aiFail, R.lessonButtons(user.lesson ?? 0, canDonate));
+    return reply(chatId, r ? `🎓 <b>${R.esc(l.title)}</b>, más fácil:\n\n${R.esc(r)}` : T.aiFail, R.lessonButtons(cur, canDonate));
   }
 
   // --- alertas ---
@@ -238,6 +234,10 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
 
   const lessonDolares = (chatId) => reply(chatId, [`<b>${LESSON_DOLARES.title}</b>`, '', ...LESSON_DOLARES.text].join('\n'), {
     reply_markup: { inline_keyboard: [[{ text: '📥 Cobrar en ZEC', callback_data: 'cb:new' }, { text: '🔎 ¿Es esto una copia?', callback_data: 'ck:0' }], [{ text: '🎓 Cómo conseguir ZEC', callback_data: 'l:4' }, { text: '📚 Índice del curso', callback_data: 'l:idx' }]] },
+  });
+
+  const lessonCuantica = (chatId) => reply(chatId, [`<b>${LESSON_CUANTICA.title}</b>`, '', ...LESSON_CUANTICA.text].join('\n'), {
+    reply_markup: { inline_keyboard: [[{ text: '🛡️ Ironwood', callback_data: 'l:7' }, { text: '🌐 Red Zcash', callback_data: 'x:network' }], [{ text: '📚 Índice del curso', callback_data: 'l:idx' }]] },
   });
 
   const copiaReply = (chatId, text) => {
@@ -416,7 +416,8 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
       await reply(chatId, caption);
     }
     const lines = ['<b>Dirección</b> (mantén el dedo encima para copiarla):', `<code>${R.esc(cfg.donateAddress)}</code>`];
-    const giveth = cfg.donateGiveth ? ['', `¿Prefieres donar en ETH o en dólares digitales? También estamos en Giveth: ${R.esc(cfg.donateGiveth)}`] : [];
+    const zecfund = cfg.donateZecfund ? ['', `📊 También puedes donar desde nuestra campaña en ZecFund, donde cualquiera ve el total recaudado, comprobado por ellos: ${R.esc(cfg.donateZecfund)}`] : [];
+    const giveth = [...zecfund, ...(cfg.donateGiveth ? ['', `¿Prefieres donar en ETH o en dólares digitales? También estamos en Giveth: ${R.esc(cfg.donateGiveth)}`] : [])];
     if (!cfg.donateViewKey) return reply(chatId, [...lines, '', 'Es una dirección blindada: tu donación es privada. Gracias de corazón 💛', ...giveth].join('\n'));
     return reply(chatId, [
       ...lines,
@@ -453,11 +454,15 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
     if (!R.BUTTONS[text] && /(https?:\/\/|t\.me\/|^@[a-z])/i.test(text)) return copiaReply(chatId, text);
     const it = R.BUTTONS[text] ? { intent: R.BUTTONS[text] } : quickIntent(text);
     switch (it?.intent) {
-      case 'price': return cmdPrice(chatId, user, it.asset || 'ZEC', it.currency ? it : null);
+      case 'price': {
+        // «precio en pesos» sin decir cuáles: los de su país si usa pesos; si no, mexicanos
+        const cur = it.currency ? it : it.pesos && !/pesos/.test(countryOf(user).currencyName) ? { currency: 'MXN', currencyName: 'pesos mexicanos' } : null;
+        return cmdPrice(chatId, user, it.asset || 'ZEC', cur);
+      }
       case 'lesson': return sendLesson(chatId, user, it.n);
       case 'simpler': return explainSimpler(chatId, user, now);
       case 'chart': return sendChart(chatId, user, it.asset || 'ZEC');
-      case 'learn': return user.lesson > 0 && !it.fromStart ? reply(chatId, R.lessonIndex().text, R.lessonIndex().extra) : sendLesson(chatId, user, 0);
+      case 'learn': return (user.seen ?? 0) > 1 && !it.fromStart ? reply(chatId, R.lessonIndex().text, R.lessonIndex().extra) : sendLesson(chatId, user, 0);
       case 'privacy': return reply(chatId, R.privacy(), { reply_markup: { inline_keyboard: [[{ text: '🎓 Empezar el curso', callback_data: 'l:0' }]] } });
       case 'network': return cmdNetwork(chatId, user);
       case 'nodes': return cmdNodes(chatId, user);
@@ -473,6 +478,7 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
       case 'copia': return askCopia(chatId, user.id);
       case 'community': return reply(chatId, R.community().text, R.community().extra);
       case 'dollars': return lessonDolares(chatId);
+      case 'quantum': return lessonCuantica(chatId);
       case 'cobrar': return startCobro(chatId, user);
       case 'donate': return cmdDonate(chatId);
     }
@@ -506,6 +512,7 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
       if (kind === 'ck') return askCopia(chatId, user.id);
       if (kind === 'cf') return lessonCopias(chatId);
       if (kind === 'dd') return lessonDolares(chatId);
+      if (kind === 'qc') return lessonCuantica(chatId);
       if (kind === 'cb') return onCobroButton(chatId, user, id);
       if (kind === 'p' && ASSETS[id]) return cmdPrice(chatId, user, id);
       if (kind === 'g' && ASSETS[id]) return sendChart(chatId, user, id);
@@ -576,10 +583,12 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
     switch (cmd) {
       case 'start':
         if (/^[A-Za-z0-9_-]{1,64}$/.test(arg)) await db.setSource(user.id, arg.toLowerCase());
+        // Saludo antes de las instrucciones: quien llega del pódcast o invitado por un amigo lo ve lo primero
+        if (!user.seen && /^podcast$/i.test(arg)) await reply(chatId, T.podcastHello);
+        if (!user.seen && /^amigo$/i.test(arg)) await reply(chatId, T.friendHello);
         await sendInstructions(chatId, true);
         if (/^cobrar$/i.test(arg)) return startCobro(chatId, user); // enlace t.me/ZblindBot?start=cobrar
         // Sin preguntar el país al entrar (ahí se iba gente): directo a la primera lección; el país, cuando haga falta
-        if (/^podcast$/i.test(arg) && !user.seen) await reply(chatId, T.podcastHello);
         return firstSteps(chatId, user);
       case 'ayuda': case 'help': return sendInstructions(chatId);
       case 'precio': return cmdPrice(chatId, user, /btc|bitcoin/i.test(arg) ? 'BTC' : 'ZEC');
@@ -596,8 +605,10 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
       case 'copias': return lessonCopias(chatId);
       case 'comunidad': return reply(chatId, R.community().text, R.community().extra);
       case 'dolares': return lessonDolares(chatId);
+      case 'cuantica': case 'cuantico': case 'cuanticos': return lessonCuantica(chatId);
       case 'cobrar': case 'cobro': return startCobro(chatId, user, arg);
       case 'donar': case 'apoyar': return cmdDonate(chatId);
+      case 'invitar': case 'compartir': return reply(chatId, T.invite, R.inviteButton());
       case 'oficial': return reply(chatId, C.SEAL);
       case 'terminos': case 'privacy': return reply(chatId, T.terms);
       case 'borrar_mis_datos':
@@ -625,6 +636,8 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
     ['copias', 'Cómo detectar copias falsas'],
     ['comunidad', 'Vídeos y artículos de Zcash en Español'],
     ['dolares', 'Dólares digitales y compra entre particulares'],
+    ['cuantica', 'Zcash y los ordenadores cuánticos'],
+    ['invitar', 'Pásale el curso a un amigo'],
     ['ajustes', 'Tu país, tu moneda y tus avisos'],
     ['opinion', 'Cuéntanos qué mejorar'],
     ['ayuda', 'Cómo funciona'],

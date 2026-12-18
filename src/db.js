@@ -28,7 +28,7 @@ export function createDb(d1) {
     async upsertUser(from, now) {
       await run(
         `INSERT INTO users (id, username, first_name, created_at, last_day) VALUES (?, ?, ?, ?, ?)
-         ON CONFLICT(id) DO UPDATE SET username = excluded.username, first_name = excluded.first_name, blocked = 0, last_day = excluded.last_day`,
+         ON CONFLICT(id) DO UPDATE SET username = excluded.username, first_name = COALESCE(excluded.first_name, users.first_name), blocked = 0, last_day = excluded.last_day`,
         from.id, from.username ?? null, from.first_name ?? null, now, new Date(now).toISOString().slice(0, 10),
       );
       return this.getUser(from.id);

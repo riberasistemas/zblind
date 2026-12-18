@@ -44,6 +44,7 @@ export function loadConfig(vars = globalThis.process?.env ?? {}) {
     // gastarlo. Sin dirección, /donar no aparece; la clave es opcional (sin ella no se enseñan las cuentas).
     donateAddress: env('DONAR_DIRECCION', ''),
     donateViewKey: env('DONAR_CLAVE', ''),
+    donateZecfund: env('DONAR_ZECFUND', ''), // campaña en ZecFund: el total se comprueba en público con la clave de visualización
     donateGiveth: env('DONAR_GIVETH', ''), // página del proyecto en Giveth: para quien prefiera donar en ETH o dólares digitales
   };
 }

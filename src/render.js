@@ -27,6 +27,10 @@ export const BUTTONS = {
   '💬 Tu opinión': 'feedback',
   '🔎 ¿Es esto una copia?': 'copia',
   '📥 Cobrar en ZEC': 'cobrar',
+  '🛡️ Red Zcash': 'network',
+  '🛰️ Nodos': 'nodes',
+  '💬 Comunidad': 'community',
+  '💛 Donar': 'donate',
 };
 export const KEYBOARD = {
   reply_markup: {
@@ -50,18 +54,22 @@ export function priceCard({ asset, rates, chg, country, maya, btcRatio }) {
   return lines.join('\n');
 }
 
-/** Nodos públicos en línea: los que más tiempo llevan funcionando primero. */
-export function nodesCard(n, ts, tz) {
-  const lines = ['🛰️ <b>Nodos públicos de Zcash</b>', '',
-    'Son los servidores a los que se conectan las carteras ligeras. Si el tuyo va lento o falla, puedes cambiarlo en los ajustes de tu cartera (algunas carteras de la lista oficial, como Zingo!, lo permiten).', ''];
-  for (const s of n.list.slice(0, 12)) {
-    lines.push(`${s.behind > 10 ? '🟠' : '🟢'} <code>${esc(s.host)}</code> · ${fmt(s.uptime * 100, 0)} %${s.community ? ' · 👥' : ''}`);
-  }
-  if (n.list.length > 12) lines.push(`… y ${n.list.length - 12} más.`);
-  if (n.tor) lines.push('', `🧅 Además, ${n.tor} por Tor.`);
-  lines.push('', '👥 llevado por la comunidad · % en línea los últimos 30 días · 🟠 va por detrás de la red',
-    `<i>Datos de hosh.zec.rocks, el monitor de la comunidad. Actualizado: ${new Intl.DateTimeFormat('es-ES', { timeZone: tz, hour: '2-digit', minute: '2-digit' }).format(ts)}. Un nodo puede ver tu IP, nunca tu dinero.</i>`);
-  return lines.join('\n');
+/** Nodos públicos de carteras ligeras. Lista fija, comprobada a mano: hosh.zec.rocks (el monitor que usábamos) dejó de actualizarse.
+ *  Para revisarla: pedir GetLightdInfo a cada uno y comprobar que su bloque coincide con el de la red. */
+export const NODES_CHECKED = '15/12/2026';
+export const NODES = [
+  ['zec.rocks:443', 'Zec.rocks'], ['na.zec.rocks:443', 'Zec.rocks, Norteamérica'], ['eu.zec.rocks:443', 'Zec.rocks, Europa'], ['sa.zec.rocks:443', 'Zec.rocks, Sudamérica'],
+  ['zec-node.cakewallet.com:443', 'Cake Wallet'], ['lwd.zcashexplorer.app:9067', 'Zcash Explorer'],
+  ['us.zec.stardust.rest:443', 'Stardust, EE. UU.'], ['eu.zec.stardust.rest:443', 'Stardust, Europa'],
+  ['lightwalletd.mainnet.cipherscan.app:443', 'CipherScan'], ['lwd.z0n.jp:443', 'z0n, Japón'],
+];
+
+export function nodesCard() {
+  return ['🛰️ <b>Nodos públicos de Zcash</b>', '',
+    'Son los servidores a los que se conectan las carteras ligeras. Si el tuyo va lento o falla, puedes cambiarlo en los ajustes de tu cartera (algunas carteras de la lista oficial, como Zingo!, lo permiten).', '',
+    `🛰️ <b>10 nodos públicos que funcionan</b> (comprobados el ${NODES_CHECKED}, al día con la red):`,
+    ...NODES.map(([host, who], i) => `${i + 1}. <code>${esc(host)}</code> · ${esc(who)}`),
+    '', '<i>Mantén el dedo encima de uno para copiarlo. Un nodo puede ver tu IP, nunca tu dinero.</i>'].join('\n');
 }
 
 export function networkCard(n, ts, tz) {
@@ -93,7 +101,8 @@ export function lessonButtons(i, canDonate = false) {
   // En la última: guía de privacidad y pedir opinión, que es lo que más nos ayuda a mejorar
   const end = i === LESSONS.length - 1
     ? [...(canDonate ? [[{ text: '💛 Apoya a Zblind con ZEC', callback_data: 'x:donar' }]] : []), [{ text: '🛡️ Guía de privacidad', callback_data: 'x:privacy' }], [{ text: '🎥 Sigue con vídeos y artículos de la comunidad', callback_data: 'x:comunidad' }], [{ text: '💬 ¿Qué te ha parecido? Cuéntamelo', callback_data: 'set:feedback' }]]
-    : i === 4 ? [[{ text: '💵 Dólares digitales y compra entre particulares', callback_data: 'dd:0' }]] : [];
+    : i === 4 ? [[{ text: '💵 Dólares digitales y compra entre particulares', callback_data: 'dd:0' }]]
+    : i === 7 ? [[{ text: '⚛️ ¿Y los ordenadores cuánticos?', callback_data: 'qc:0' }]] : [];
   return { reply_markup: { inline_keyboard: [row, ...end, [{ text: '❓ Tengo una duda', callback_data: 'x:duda' }, { text: '📚 Índice del curso', callback_data: 'l:idx' }]].filter((r) => r.length) } };
 }
 /** Contenido de la comunidad hispana de Zcash (Zcash en Español), para seguir aprendiendo fuera del bot. */
@@ -108,9 +117,23 @@ export const community = () => ({
   ] } },
 });
 
+// Enlace para pasar el curso: ?start=amigo cuenta en /stats cuánta gente llega por recomendación
+export const INVITE_URL = 'https://t.me/ZblindBot?start=amigo';
+const INVITE_TEXT = 'Estoy aprendiendo Zcash con Zblind, un bot de Telegram gratis y en español: 10 lecciones de un minuto y un comprobador de copias falsas.';
+export const inviteButton = () => ({ reply_markup: { inline_keyboard: [[{ text: '📤 Pásale el curso a un amigo', url: `https://t.me/share/url?url=${encodeURIComponent(INVITE_URL)}&text=${encodeURIComponent(INVITE_TEXT)}` }]] } });
+
+/** Diploma al acabar el curso por primera vez. */
+export function diploma(name, ts, tz) {
+  const date = new Intl.DateTimeFormat('es-ES', { timeZone: tz, day: 'numeric', month: 'long', year: 'numeric' }).format(ts);
+  return ['🏅 <b>Diploma Zblind</b>', '',
+    `${name ? `<b>${esc(name)}</b> ha` : 'Has'} completado el curso <b>«Zcash desde cero»</b>: qué es Zcash, privacidad, carteras, pagos blindados, Ironwood y cómo evitar estafas.`, '',
+    `📅 ${date}`, '',
+    '¿Conoces a alguien a quien le vendría bien? Pásale el curso: es gratis y se lee en diez minutos.'].join('\n');
+}
+
 export const lessonIndex = () => ({
   text: '📚 <b>Curso «Zcash desde cero»</b>\n\nToca una lección. Más abajo tienes la guía de privacidad y los datos de la red.',
-  extra: { reply_markup: { inline_keyboard: [...LESSONS.map((l, i) => [{ text: l.title, callback_data: `l:${i}` }]), [{ text: '🕵️ Extra: cómo detectar copias falsas', callback_data: 'cf:0' }], [{ text: '💵 Extra: dólares digitales y compra entre particulares', callback_data: 'dd:0' }], [{ text: '🎥 Vídeos y artículos de la comunidad', callback_data: 'x:comunidad' }], [{ text: '🛡️ Guía de privacidad', callback_data: 'x:privacy' }, { text: '🌐 Red Zcash', callback_data: 'x:network' }]] } },
+  extra: { reply_markup: { inline_keyboard: [...LESSONS.map((l, i) => [{ text: l.title, callback_data: `l:${i}` }]), [{ text: '🕵️ Extra: cómo detectar copias falsas', callback_data: 'cf:0' }], [{ text: '💵 Extra: dólares digitales y compra entre particulares', callback_data: 'dd:0' }], [{ text: '⚛️ Extra: Zcash y los ordenadores cuánticos', callback_data: 'qc:0' }], [{ text: '🎥 Vídeos y artículos de la comunidad', callback_data: 'x:comunidad' }], [{ text: '🛡️ Guía de privacidad', callback_data: 'x:privacy' }, { text: '🌐 Red Zcash', callback_data: 'x:network' }]] } },
 });
 export const privacy = () => PRIVACY_GUIDE.join('\n');
 
@@ -170,6 +193,8 @@ export const T = {
     '🛡️ Soy @ZblindBot. Nunca te escribo primero ni te pido tu frase de recuperación ni dinero.',
     `<i>Gratis y de código abierto. ${DISCLAIMER}</i>`,
   ].join('\n'),
+  friendHello: '👋 ¡Hola! Alguien te ha pasado Zblind. Empezamos por la primera lección: se lee en un minuto.',
+  invite: '📤 <b>Pásale el curso a un amigo</b>\n\nToca el botón, elige a quién y le llega el enlace con una frase. Es gratis, sin anuncios y se lee en diez minutos.',
   podcastHello: '🎙️ ¡Hola! Te doy la bienvenida desde el pódcast de Zcash en Español. Empezamos por la primera lección: se lee en un minuto.',
   firstSteps: '👉 <b>¿Por dónde empiezo?</b>\n\nSi Zcash te suena a chino, empieza por la primera lección: se lee en un minuto.',
   askDoubt: '❓ Escríbeme tu duda tal como te salga, por ejemplo «¿y si pierdo el teléfono?» o «¿qué es blindar?», y te la explico. Si una lección no se entiende, escribe «no lo entiendo» y te la cuento más fácil.',

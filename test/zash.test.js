@@ -192,9 +192,8 @@ test('nodos de la comunidad: botón, texto libre y comando; el teclado deja lo d
   assert.ok(kb.includes('🛰️ Nodos') && kb.includes('🛡️ Red Zcash'));
   assert.ok(!kb.includes('⚙️ Ajustes'));
   await s.msg(4, '🛰️ Nodos');
-  assert.match(s.last(4), /zec-node\.cakewallet\.com:443<\/code> · 100 % · 👥/);
-  assert.match(s.last(4), /🟠 <code>lwd\.ejemplo/);
-  assert.match(s.last(4), /1 por Tor/);
+  assert.match(s.last(4), /5\. <code>zec-node\.cakewallet\.com:443<\/code> · Cake Wallet/);
+  assert.match(s.last(4), /comprobados el/);
   await s.msg(4, '¿qué nodos hay?');
   assert.match(s.last(4), /Nodos públicos/);
   await s.msg(4, '🔔 Mis alertas');
@@ -266,7 +265,7 @@ test('donaciones: botón en el inicio y /donar con dirección blindada, con o si
   assert.match(off.last(1), /no recoge donaciones/);
   assert.ok(!off.bot.commands.some((c) => c.command === 'donar'));
 
-  const on = setup({ cfg: { donateAddress: ADDR, donateGiveth: 'https://giveth.io/project/zblind-learn-zcash-in-spanish' } });
+  const on = setup({ cfg: { donateAddress: ADDR, donateZecfund: 'https://zecfund.me/f/zblind-learn-zcash-in-spanish-free-and-ad-free', donateGiveth: 'https://giveth.io/project/zblind-learn-zcash-in-spanish' } });
   await on.msg(2, '/start');
   await on.msg(2, 'hola');
   const kb = on.to(2).flatMap((m) => m.reply_markup?.inline_keyboard ?? []).flat();
@@ -276,6 +275,7 @@ test('donaciones: botón en el inicio y /donar con dirección blindada, con o si
   assert.ok(on.last(2).includes(ADDR));
   assert.match(on.last(2), /privada/);
   assert.match(on.last(2), /giveth\.io\/project\/zblind/);
+  assert.match(on.last(2), /zecfund\.me\/f\/zblind/);
   assert.ok(on.bot.commands.some((c) => c.command === 'donar'));
   await on.msg(2, '💛 Donar');
   assert.ok(on.last(2).includes(ADDR));
@@ -300,7 +300,7 @@ test('donaciones: el aviso de alerta pide apoyo como mucho una vez al mes, y la 
   assert.equal(hits.length, 2);
   assert.equal(hits.filter((m) => /\/donar/.test(m.text)).length, 1); // dos avisos el mismo mes: una sola petición
   await s.tap(4, `l:${LESSONS.length - 1}`);
-  const kb = s.to(4).at(-1).reply_markup.inline_keyboard.flat();
+  const kb = s.to(4).findLast((m) => m.text.includes(LESSONS.at(-1).title)).reply_markup.inline_keyboard.flat();
   assert.ok(kb.some((b) => b.callback_data === 'x:donar'));
   // Sin dirección de donaciones, ni línea ni botón
   const off = setup();
@@ -324,4 +324,77 @@ test('pódcast: t.me/ZblindBot?start=podcast saluda, guarda el origen y abre la 
   assert.match(s.last(21), /1\. ¿Qué es Zcash\?/);
   await s.msg(21, '/start podcast');
   assert.equal(s.to(21).filter((m) => /pódcast de Zcash/.test(m.text || '')).length, 1); // el saludo, solo la primera vez
+});
+
+test('diploma una sola vez al acabar, botón para pasar el curso y /start amigo cuenta el origen', async () => {
+  const s = setup();
+  await s.msg(7, '/start');
+  for (let i = 1; i < LESSONS.length; i++) await s.tap(7, `l:${i}`);
+  assert.match(s.last(7), /Diploma Zblind[\s\S]*Ana<\/b> ha completado/);
+  const url = s.to(7).at(-1).reply_markup.inline_keyboard.flat()[0].url;
+  assert.match(url, /^https:\/\/t\.me\/share\/url\?url=https%3A%2F%2Ft\.me%2FZblindBot%3Fstart%3Damigo/);
+  const before = s.to(7).filter((m) => /Diploma/.test(m.text)).length;
+  await s.tap(7, `l:${LESSONS.length - 1}`); // volver a la última no repite el diploma
+  assert.equal(s.to(7).filter((m) => /Diploma/.test(m.text)).length, before);
+  await s.msg(7, '/invitar');
+  assert.match(s.last(7), /Pásale el curso/);
+  await s.msg(8, '/start amigo');
+  assert.match(s.to(8)[0].text, /te ha pasado Zblind/);
+  assert.match(s.to(8).at(-1).text, /1\. ¿Qué es Zcash\?/);
+  assert.equal((await s.db.sources()).find((r) => r.source === 'amigo')?.n, 1);
+});
+
+test('el saludo del pódcast va antes de las instrucciones y «no lo entiendo» explica la lección que estás viendo', async () => {
+  const s = setup({ ai: { run: async (_m, p) => ({ response: `fácil: ${JSON.stringify(p).includes('Privacidad no es esconder') ? 'L3' : 'otra'}` }) } });
+  await s.msg(9, '/start podcast');
+  assert.match(s.to(9)[0].text, /pódcast de Zcash en Español/);
+  await s.tap(9, 'l:4');
+  await s.tap(9, 'l:2');
+  await s.msg(9, 'no lo entiendo');
+  assert.match(s.last(9), /Privacidad no es esconder[\s\S]*L3/);
+});
+
+test('lección extra de ordenadores cuánticos: comando, texto libre, índice y botón en Ironwood', async () => {
+  const { quickIntent } = await import('../src/nlu.js');
+  assert.equal(quickIntent('¿y los ordenadores cuánticos?').intent, 'quantum');
+  assert.equal(quickIntent('zcash es postcuántico?').intent, 'quantum');
+  const s = setup();
+  await s.msg(11, '/cuantica');
+  assert.match(s.last(11), /ordenadores cuánticos[\s\S]*Ironwood[\s\S]*Epoch[\s\S]*motivo de alarma/);
+  assert.match(s.last(11), /free2z\.cash\/zcashesp\/la-transicion-de-zcash/);
+  await s.tap(11, 'l:7');
+  assert.ok(s.to(11).at(-1).reply_markup.inline_keyboard.flat().some((b) => b.callback_data === 'qc:0'));
+  await s.tap(11, 'qc:0');
+  assert.match(s.last(11), /Lección extra: Zcash y los ordenadores cuánticos/);
+  await s.tap(11, 'l:idx');
+  assert.ok(s.to(11).at(-1).reply_markup.inline_keyboard.flat().some((b) => b.callback_data === 'qc:0'));
+});
+
+test('todos los botones del teclado están en BUTTONS (salen del modo copia)', async () => {
+  const R = await import('../src/render.js');
+  for (const row of R.KEYBOARD.reply_markup.keyboard) for (const { text } of row) assert.ok(R.BUTTONS[text], text);
+});
+
+test('precio con faltas o por país: nunca va a la IA', () => {
+  for (const [t, cur] of [['precio en bolibares', 'VES'], ['precio en Venezuela', 'VES'], ['dame el precio en bolívares', 'VES'], ['precio en México', 'MXN'], ['me pasas el precio en soles?', 'PEN']]) {
+    const it = quickIntent(t);
+    assert.equal(it?.intent, 'price', t);
+    assert.equal(it.currency, cur, t);
+  }
+  assert.equal(quickIntent('precio en pesos').intent, 'price');
+  assert.equal(quickIntent('por qué baja el precio'), null);
+});
+
+test('«precio en pesos» desde España da pesos mexicanos', async () => {
+  const s = setup();
+  await s.msg(77, '/start');
+  await s.msg(77, 'precio en pesos');
+  assert.match(s.last(77), /pesos mexicanos/);
+});
+
+test('nodos: diez, sin repetidos y con puerto', async () => {
+  const R = await import('../src/render.js');
+  assert.equal(R.NODES.length, 10);
+  assert.equal(new Set(R.NODES.map(([h]) => h)).size, 10);
+  for (const [h] of R.NODES) assert.match(h, /^[a-z0-9.-]+:\d+$/);
 });

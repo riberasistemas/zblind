@@ -25,7 +25,9 @@ const CURRENCIES = [
   [/\b(pesos? mexicanos?|mxn)\b/, 'MXN', 'pesos mexicanos'], [/\b(pesos? argentinos?|ars)\b/, 'ARS', 'pesos argentinos'],
   [/\b(pesos? colombianos?|cop)\b/, 'COP', 'pesos colombianos'], [/\b(pesos? chilenos?|clp)\b/, 'CLP', 'pesos chilenos'],
   [/\b(pesos? uruguayos?|uyu)\b/, 'UYU', 'pesos uruguayos'], [/\b(pesos? dominicanos?|dop)\b/, 'DOP', 'pesos dominicanos'],
-  [/\b(soles?|pen)\b/, 'PEN', 'soles'], [/\b(bolivares?|ves)\b/, 'VES', 'bolívares'],
+  [/\b(soles?|pen|peru)\b/, 'PEN', 'soles'], [/\b(boli[bv]ar(es)?|ves|bs|venezuela)\b/, 'VES', 'bolívares'],
+  [/\b(mexico)\b/, 'MXN', 'pesos mexicanos'], [/\b(argentina)\b/, 'ARS', 'pesos argentinos'], [/\b(colombia)\b/, 'COP', 'pesos colombianos'],
+  [/\b(chile)\b/, 'CLP', 'pesos chilenos'], [/\b(uruguay)\b/, 'UYU', 'pesos uruguayos'], [/\b(republica dominicana|dominicana)\b/, 'DOP', 'pesos dominicanos'], [/\b(espana)\b/, 'EUR', 'euros'],
   [/\b(euros?|eur)\b/, 'EUR', 'euros'], [/\b(dolares?|usd)\b/, 'USD', 'dólares'], [/\b(libras?|gbp)\b/, 'GBP', 'libras'],
 ];
 export function currencyIn(t) {
@@ -59,8 +61,12 @@ export function quickIntent(text) {
   // Precio en otra moneda: «¿y en pesos mexicanos?», «¿cuánto es en dólares?»
   const cur = t.length < 60 && /\ben\b/.test(t) && !/\b(pasa|baja|sube|cae|avisa)/.test(t) ? currencyIn(t) : null;
   if (cur && /^(y |precio|cuanto|a cuanto|cotizacion|zcash|zec|bitcoin|btc|en )/.test(t)) return { intent: 'price', asset: assetIn(t), ...cur };
+  // Cualquier petición corta de precio que no sea una pregunta de «por qué»: tarjeta de precio (en la moneda que pidan o en la suya)
+  if (t.length < 60 && /\b(precio|cotizacion|cuanto vale|cuanto esta|a cuanto esta)\b/.test(t) && !/^(por ?que|porque|que (hace|mueve|afecta))\b/.test(t)) return { intent: 'price', asset: assetIn(t), ...(currencyIn(t) || (/\bpesos?\b/.test(t) ? { pesos: true } : {})) };
   // Cobrar en ZEC: código QR de pago (ZIP-321)
   if (/^(cobrar|cobro|cobrar en zec|recibir zec|recibir un pago|pedir un pago)$/.test(t) || /\b(quiero cobrar|como cobro|como (puedo )?cobrar|que me paguen|codigo qr|qr de pago|qr para cobrar|pedir (un )?pago)\b/.test(t)) return { intent: 'cobrar' };
+  // Ordenadores cuánticos: lección extra
+  if (/\b(cuantic[oa]s?|postcuantic[oa]s?|post cuantic[oa]s?|quantum|epoch)\b/.test(t)) return { intent: 'quantum' };
   // Dólares digitales y compra entre particulares: lección extra
   if (/\b(usdt|usdc|tether|stablecoins?|monedas? estables?|dolar(es)? digital(es)?|criptodolar(es)?|p2p|entre particulares)\b/.test(t)) return { intent: 'dollars' };
   // Comprar o conseguir ZEC: la lección 5 lo explica sin recomendar ningún sitio
@@ -84,6 +90,7 @@ ${FACTS}
 Reglas:
 - Nunca recomiendes comprar, vender ni invertir, ni predigas precios. Si lo piden, explica con amabilidad que Zblind informa y enseña, no aconseja.
 - No recomiendes exchanges concretos.
+- Si piden el precio o la cotización, no digas que no puedes darlo: diles que pulsen «💰 Precio» o escriban, por ejemplo, «precio en bolívares».
 - Las direcciones blindadas que hay que usar hoy son las unificadas (empiezan por u1); las Sapling (zs) son antiguas.
 - Si te vacilan o bromean («eres un friki»), contesta con humor amable y sigue ayudando; nunca a la defensiva. Empieza siempre con mayúscula.
 - Si preguntan algo que no es de Zcash, criptomonedas o privacidad, reconduce con amabilidad.
