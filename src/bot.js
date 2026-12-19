@@ -289,7 +289,7 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
     }
     const amount = arg ? await cobroAmount(arg, user) : null;
     const saved = await kvJson(dirKey(user.id));
-    if (amount?.zec && saved) return finishCobro(chatId, user, { ...amount, concept: '', ...saved, saved: true });
+    if (amount?.zec && saved && saved.kind !== 'sapling') return finishCobro(chatId, user, { ...amount, concept: '', ...saved, saved: true });
     if (amount?.zec) return askConcept(chatId, user, amount);
     await setCobro(user.id, { step: 'amount' });
     return reply(chatId, [
@@ -308,11 +308,15 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
     });
   }
 
+  const SAPLING_NO = 'Esa dirección es <b>Sapling</b> (empieza por <code>zs1</code>). Desde NU8 (diciembre de 2026) Sapling <b>ya no admite fondos nuevos</b>, así que un pago a ella no saldría. Actualiza tu cartera y pégame tu dirección <b>unificada</b> (empieza por <code>u1</code>), en «Recibir».';
+
   async function toAddress(chatId, user, s) {
     const saved = await kvJson(dirKey(user.id));
-    if (saved) return finishCobro(chatId, user, { ...s, ...saved, saved: true });
+    if (saved && saved.kind !== 'sapling') return finishCobro(chatId, user, { ...s, ...saved, saved: true });
+    if (saved) await db.kvSet(dirKey(user.id), 'null'); // Sapling ya no admite fondos nuevos: la olvidamos y pedimos otra
     await setCobro(user.id, { ...s, step: 'address' });
     return reply(chatId, [
+      ...(saved ? ['Tenía guardada tu dirección <b>Sapling</b> (<code>zs1</code>), pero desde NU8 ya no admite fondos nuevos, así que la he olvidado.', ''] : []),
       '📬 Pégame tu <b>dirección de Zcash para recibir</b>.',
       '',
       'Mejor una <b>unificada</b> (empieza por <code>u1</code>): la encuentras en tu cartera, en «Recibir».',
@@ -377,7 +381,8 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
     }
     if (s.step === 'address') {
       const why = {
-        testnet: 'Esa dirección es de la red de pruebas (testnet). Para cobrar de verdad necesito una de la red principal: empieza por <code>u1</code>, <code>zs1</code> o <code>t1</code>.',
+        testnet: 'Esa dirección es de la red de pruebas (testnet). Para cobrar de verdad necesito una de la red principal: empieza por <code>u1</code> o <code>t1</code>.',
+        sapling: SAPLING_NO,
         invalid: 'Esa dirección no me cuadra: puede faltar o sobrar un carácter. Cópiala otra vez desde tu cartera, en «Recibir», y pégamela entera.',
       }[kind];
       if (why) { await reply(chatId, why); return true; }

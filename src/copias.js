@@ -64,6 +64,8 @@ const FLAGS = [
   [/airdrop|giveaway|sorteo|regalo|premio|has ganado|ganaste|reward|bonus|bono/, 'Promete un <b>regalo, sorteo o airdrop</b>. Los de verdad no te piden pagar ni conectar tu cartera.'],
   [/(verifica|valida|sincroniza|conecta|activa|desbloquea|validate|sync|connect|unlock)\w*\b.{0,25}(cartera|wallet|billetera|cuenta)/, 'Te pide <b>verificar, conectar o sincronizar tu cartera</b>. Ninguna cartera seria necesita eso.'],
   [/urgente|ultima oportunidad|solo hoy|en 24 ?h|ahora mismo|bloquead|suspendid|congelad/, 'Mete <b>prisa o miedo</b> (urgente, bloqueada, solo hoy). Es para que no pienses.'],
+  [{ test: (t) => /cuantic|quantum|bonsai|\bnu ?8\b/.test(t) && /\b(envi|mand|deposit|transfier|traspas|muev|migr|send|transfer|move)\w*\b.{0,60}\b(esta|la siguiente|nuestra|nueva|this|our|the following|new|secure|safe)\b.{0,25}(direccion|address|cartera|wallet|billetera)/.test(t) },
+    'Te pide <b>mover tus ZEC a otra dirección para protegerlos de los ordenadores cuánticos</b> (NU8, Bonsai). Es el timo de moda: esa protección se hace desde tu propia cartera, a una dirección tuya, y nadie de verdad te escribe para eso.'],
   [/recuper(ar|amos|o) (tus |los )?(fondos|zec|cripto|dinero)|fund recovery/, 'Ofrece <b>recuperar fondos perdidos</b>. Casi siempre es una segunda estafa a quien ya perdió dinero.'],
   [/(soporte|support|asistencia|tecnico).{0,40}(te escrib|contact|privado|dm|whatsapp)|te (escribo|contacto) (del|de) (soporte|equipo)|soy (del|de) (soporte|equipo|servicio)/, 'Dice ser <b>soporte</b> y te escribe por privado. El soporte de verdad nunca escribe primero.'],
 ];
@@ -89,7 +91,7 @@ function addressKind(a) {
   if (/^t1[1-9A-HJ-NP-Za-km-z]{33}$/.test(a)) return 'transparente (<code>t1</code>): pública, como en Bitcoin';
   if (/^t3[1-9A-HJ-NP-Za-km-z]{33}$/.test(a)) return 'transparente de varias firmas (<code>t3</code>): pública';
   if (/^tex1[02-9ac-hj-np-z]{30,}$/.test(a)) return 'TEX (<code>tex1</code>): solo acepta envíos desde saldo transparente';
-  if (/^zs1[02-9ac-hj-np-z]{60,}$/.test(a)) return 'blindada Sapling (<code>zs1</code>): privada';
+  if (/^zs1[02-9ac-hj-np-z]{60,}$/.test(a)) return 'blindada Sapling (<code>zs1</code>), antigua: desde NU8 (diciembre de 2026) <b>ya no admite fondos nuevos</b>, así que no envíes nada a ella. Pide una unificada (<code>u1</code>)';
   if (/^u1[02-9ac-hj-np-z]{60,}$/.test(a)) return 'unificada (<code>u1</code>): la recomendada, privada';
   return null;
 }

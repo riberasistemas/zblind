@@ -354,13 +354,29 @@ test('el saludo del pódcast va antes de las instrucciones y «no lo entiendo» 
   assert.match(s.last(9), /Privacidad no es esconder[\s\S]*L3/);
 });
 
+test('comprobador: timo de la «migración cuántica» en rojo; la noticia oficial no; Sapling avisa de que ya no recibe', async () => {
+  const { analyze, report } = await import('../src/copias.js');
+  for (const scam of [
+    'Hola, soy de Zodl. Por la NU8 tu ZEC está en riesgo. Envía tus fondos a esta dirección segura: u1abc',
+    'URGENTE: migra tus ZEC a nuestra nueva wallet cuántica antes del viernes',
+    'Quantum alert! Send your ZEC to this secure address to stay safe after Bonsai',
+  ]) assert.equal(analyze(scam).verdict, 'red', scam);
+  assert.match(report('Por la NU8 envía tus ZEC a esta dirección segura'), /ordenadores cuánticos/);
+  assert.notEqual(analyze('NU8 is live. Funds get the new protection once you move them to a post-quantum address.').verdict, 'red');
+  assert.notEqual(analyze('Hoy se activó NU8 con Bonsai, firmas resistentes a ordenadores cuánticos').verdict, 'red');
+  assert.match(report('zs1' + 'q'.repeat(75)), /ya no admite fondos nuevos/);
+});
+
 test('lección extra de ordenadores cuánticos: comando, texto libre, índice y botón en Ironwood', async () => {
   const { quickIntent } = await import('../src/nlu.js');
   assert.equal(quickIntent('¿y los ordenadores cuánticos?').intent, 'quantum');
   assert.equal(quickIntent('zcash es postcuántico?').intent, 'quantum');
   const s = setup();
   await s.msg(11, '/cuantica');
-  assert.match(s.last(11), /ordenadores cuánticos[\s\S]*Ironwood[\s\S]*Epoch[\s\S]*motivo de alarma/);
+  assert.match(s.last(11), /ordenadores cuánticos[\s\S]*NU8[\s\S]*Bonsai[\s\S]*voluntario[\s\S]*transparentes[\s\S]*Sapling[\s\S]*Epoch[\s\S]*Ironwood[\s\S]*migración cuántica[\s\S]*motivo de alarma/);
+  assert.doesNotMatch(s.last(11), /aún no están cerradas/);
+  assert.equal(quickIntent('qué es bonsai').intent, 'quantum');
+  assert.equal(quickIntent('qué hago con la NU8').intent, 'quantum');
   assert.match(s.last(11), /free2z\.cash\/zcashesp\/la-transicion-de-zcash/);
   await s.tap(11, 'l:7');
   assert.ok(s.to(11).at(-1).reply_markup.inline_keyboard.flat().some((b) => b.callback_data === 'qc:0'));

@@ -121,6 +121,28 @@ test('cobrar sin importe y con dirección transparente: aviso de que se ve en la
   assert.match(s.last(), new RegExp(`<code>zcash:${T1}</code>`));
 });
 
+test('cobrar: una dirección Sapling (zs1) no se acepta desde NU8, y una Sapling guardada se olvida', async () => {
+  const s = setup();
+  await s.msg('/start');
+  await s.tap('tz:es');
+  await s.msg('/cobrar');
+  await s.tap('cb:none');
+  await s.tap('cb:noc');
+  await s.msg(ZS);
+  assert.equal(s.photos.length, 0);
+  assert.match(s.last(), /Sapling[\s\S]*ya no admite fondos nuevos[\s\S]*u1/);
+  // Una Sapling guardada de antes: se olvida y se pide otra
+  await s.db.kvSet('cobro_dir:7', JSON.stringify({ address: ZS, kind: 'sapling' }));
+  await s.msg('/cobrar 1');
+  assert.match(s.last(), /concepto/);
+  await s.tap('cb:noc');
+  assert.equal(s.photos.length, 0);
+  assert.match(s.last(), /Tenía guardada tu dirección <b>Sapling[\s\S]*dirección de Zcash para recibir/);
+  assert.equal(await s.db.kvGet('cobro_dir:7'), 'null');
+  await s.msg(UA);
+  assert.equal(s.photos.length, 1);
+});
+
 test('/donar: sin dirección configurada no aparece; con ella, QR y clave de visualización a la vista', async () => {
   const s = setup();
   await s.msg('/donar');

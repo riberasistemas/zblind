@@ -155,30 +155,33 @@ export const LESSON_DOLARES = {
   ],
 };
 
-/** Lección extra: Zcash y los ordenadores cuánticos. Fuente: «La transición de Zcash hacia la seguridad postcuántica»
- *  (ZODL, traducido por Zcash en Español en free2z.cash, 8/12/2026) y «Presentando Epoch» (Shielded Labs, misma fecha).
- *  Solo lo que dicen las fuentes: sin fechas de activación, que aún no están cerradas. */
+/** Lección extra: Zcash y los ordenadores cuánticos. Fuentes: Zcash Foundation, «NU8 is live» (17/12/2026), y
+ *  «La transición de Zcash hacia la seguridad postcuántica» (Zcash en Español). Sin fechas que no estén cerradas. */
 export const QUANTUM_URL = 'https://free2z.cash/zcashesp/la-transicion-de-zcash-hacia-la-seguridad-postcuantica';
 export const LESSON_CUANTICA = {
   title: '⚛️ Lección extra: Zcash y los ordenadores cuánticos',
   text: [
-    'Si algún día los <b>ordenadores (computadoras) cuánticos</b> son lo bastante potentes, podrían romper parte de la criptografía que hoy protege internet, los bancos y también las criptomonedas. Por eso en todo el mundo se trabaja en criptografía <b>postcuántica</b>, y Zcash ha acelerado su plan.',
+    'Si algún día los <b>ordenadores (computadoras) cuánticos</b> son lo bastante potentes, podrían romper parte de la criptografía que hoy protege internet, los bancos y también las criptomonedas. Por eso Zcash ha acelerado su plan postcuántico.',
     '',
-    '<b>Zcash no parte de cero</b>',
-    '• <b>Ironwood</b> (activo desde julio de 2026) incluye la «recuperabilidad cuántica»: está pensado para que los fondos se puedan recuperar en un futuro sistema postcuántico.',
-    '• Las direcciones blindadas no se ven en la cadena. Eso añade una capa extra de privacidad, también frente a ciertos avances como los ordenadores cuánticos, mientras el atacante no conozca tu dirección blindada.',
+    '<b>Ya en marcha: NU8 y Bonsai</b> (diciembre de 2026)',
+    '• NU8 añade un tipo nuevo de <b>dirección transparente</b> protegida con <b>Bonsai</b>, unas firmas pensadas para resistir a los ordenadores cuánticos.',
+    '• Es <b>voluntario</b>: tus direcciones de siempre siguen funcionando. La protección se aplica cuando mueves tus ZEC a una de esas direcciones nuevas.',
+    '• Hace falta una cartera que lo admita, y llegará cartera por cartera. Pregunta en la tuya antes de mover nada.',
+    '• Esas direcciones son <b>transparentes</b>: los importes y los envíos se ven. Lo privado sigue siendo lo blindado, y NU8 no cambia los pagos blindados.',
+    '• <b>Sapling</b> (direcciones que empiezan por <code>zs1</code>) ya no admite fondos nuevos. Si tienes ZEC ahí, pásalos a Ironwood, mejor en varias veces que todo de golpe: así se revela menos.',
     '',
-    '<b>El plan, por pasos</b> (las fechas aún no están cerradas)',
-    '1. Firmas postcuánticas para los pagos transparentes y retirada gradual de los sistemas blindados antiguos.',
-    '2. Cifrado postcuántico dentro del sistema blindado actual, para las transacciones blindadas nuevas.',
-    '3. Un fondo blindado nuevo que proteja a la vez la seguridad y la privacidad de los fondos frente a ordenadores cuánticos. Shielded Labs ha presentado <b>Epoch</b>, una investigación en esa línea.',
-    'Trabajan en ello la Zcash Foundation, Shielded Labs, Valar Group, Project Tachyon y ZODL.',
+    '<b>Lo que viene</b> (sin fechas cerradas)',
+    '• Un fondo blindado postcuántico, para proteger a la vez la seguridad y la privacidad. Shielded Labs investiga uno en <b>Epoch</b>.',
+    '• <b>Ironwood</b> (activo desde julio de 2026) ya incluye la «recuperabilidad cuántica»: está pensado para que los fondos se puedan pasar a ese sistema futuro.',
+    '',
+    '<b>🚩 Ojo con el timo de la «migración cuántica»</b>',
+    'Si alguien te escribe para que envíes tus ZEC a «una dirección segura frente a los cuánticos», es una estafa. La protección se hace desde tu propia cartera, a una dirección tuya, y nadie de verdad te va a escribir para eso. Si te llega algo así, pégamelo en «🔎 ¿Es esto una copia?».',
     '',
     '<b>Qué tienes que hacer hoy</b>',
     '• No hay motivo de alarma: no se conoce ningún ataque activo contra Zcash relacionado con esto.',
+    '• Mantén tu cartera al día y sigue sus avisos oficiales.',
+    '• Si tienes ZEC en Orchard o en Sapling, pásalos a Ironwood.',
     '• Usa direcciones blindadas y comparte la tuya solo con quien necesite enviarte ZEC.',
-    '• Si tienes ZEC en Orchard, pásalos a Ironwood.',
-    '• Mantén tu cartera al día y sigue sus avisos oficiales: ZODL ya ha anunciado que guiará a los usuarios de Zodl Wallet cuando lleguen los cambios.',
     '',
     `Más en el blog de Zcash en Español: <a href="${QUANTUM_URL}">la transición de Zcash hacia la seguridad postcuántica</a>.`,
   ],
@@ -193,7 +196,7 @@ export const PRIVACY_GUIDE = [
   '4️⃣ Paga de blindada a blindada: así no se ve quién, a quién ni cuánto.',
   '5️⃣ No muevas siempre la misma cantidad justo después de recibirla: deja pasar tiempo y cambia los importes.',
   '6️⃣ Tu frase de recuperación, en papel y solo para ti.',
-  '7️⃣ ¿Tienes ZEC en Orchard? <b>Actualiza tu cartera y pásalos a Ironwood</b>, el fondo blindado nuevo (desde julio de 2026).',
+  '7️⃣ ¿Tienes ZEC en Orchard o en Sapling? <b>Actualiza tu cartera y pásalos a Ironwood</b>, el fondo blindado nuevo (desde julio de 2026). Sapling ya no admite fondos nuevos desde NU8.',
   '8️⃣ ¿Necesitas justificar tus movimientos? Usa una <b>clave de visualización</b>: enseña sin dar acceso a tu dinero.',
   '',
   '<i>La privacidad es un derecho. Úsala con responsabilidad y cumpliendo la ley de tu país.</i>',
@@ -206,5 +209,5 @@ Memo cifrado de hasta 512 bytes en pagos blindados. Claves de visualización (vi
 Carteras de autocustodia con soporte blindado: lista oficial en z.cash/ecosystem (por ejemplo Zodl, antes llamada Zashi, web zodl.com; Zingo!, Edge, Unstoppable, Vizor, Keystone). Estafas habituales: falsos soportes que escriben por privado, webs y apps que imitan carteras, «airdrops» y promesas de devolver el doble; nadie legítimo pide la frase de recuperación. En español, la comunidad Zcash en Español publica artículos en zcashesp.com, vídeos en YouTube (Zcash en Español y Zcast) y tiene el canal de Telegram @zcashesp y el grupo @zcashespchat. Zblind tiene un botón «🔎 ¿Es esto una copia?» para comprobar enlaces, cuentas y mensajes. Frase de recuperación: nunca compartirla.
 Ironwood (NU6.3): nuevo fondo blindado activado el 28 de julio de 2026 (bloque 3.428.143) tras encontrarse en mayo de 2026 un fallo en el circuito de Orchard; reutiliza las acciones de Orchard y Halo 2 con su propio árbol y contabilidad, y permite verificar mejor el total de ZEC. Orchard queda restringido: los fondos pueden salir (turnstile) y se recomienda migrarlos a Ironwood con una cartera actualizada; la migración no es automática.
 Dólares digitales (stablecoins como USDT o USDC): los emite una empresa, valen cerca de un dólar, la emisora puede congelar fichas y suelen moverse por redes públicas; ZEC no es estable (su precio varía) y nadie puede congelarlo en una cartera propia. Compra entre particulares (P2P): no liberar nada hasta ver el dinero en la cuenta (las capturas se falsifican), el pagador debe ser la contraparte (pagos de terceros pueden ser dinero robado), no salir de la plataforma, desconfiar de precios demasiado buenos y de las prisas. Zblind tiene una lección extra sobre esto (/dolares).\nParte de la emisión financia el desarrollo y ayudas a la comunidad (Zcash Community Grants).
-Ordenadores cuánticos (fuente: ZODL y Shielded Labs, diciembre de 2026): Zcash acelera su hoja de ruta postcuántica. Ironwood incluye «recuperabilidad cuántica» para poder pasar los fondos a un protocolo postcuántico futuro. Las direcciones blindadas no son visibles en la cadena, lo que protege la privacidad frente a ordenadores cuánticos mientras el atacante no conozca la dirección. Plan por pasos, sin fechas cerradas: firmas postcuánticas para transacciones transparentes y retirada de los pools blindados antiguos; cifrado postcuántico en el protocolo blindado actual; un pool blindado postcuántico nuevo (Shielded Labs investiga uno en el proyecto Epoch). Participan Zcash Foundation, Shielded Labs, Valar Group, Project Tachyon y ZODL. No se conoce ninguna explotación activa. Zblind tiene una lección extra (/cuantica).
+Ordenadores cuánticos (fuentes: Zcash Foundation, ZODL y Shielded Labs, diciembre de 2026): NU8 ya está activo en la red principal (bloque 3.685.000, diciembre de 2026). Añade un tipo nuevo de dirección transparente protegida con Bonsai, firmas basadas en funciones hash que resisten a los ordenadores cuánticos. Es voluntario: las direcciones de siempre siguen funcionando y la protección se aplica al mover los ZEC a una dirección nueva; hace falta una cartera que lo admita y llegará cartera por cartera. Esas direcciones son transparentes (importes y envíos públicos); lo privado sigue siendo lo blindado. Desde NU8 el fondo Sapling (direcciones zs) no admite fondos nuevos; lo que hay puede salir y conviene pasarlo a Ironwood poco a poco. Ironwood incluye «recuperabilidad cuántica». Lo siguiente, sin fechas: un fondo blindado postcuántico (ZIP 280; Shielded Labs investiga Epoch). No se conoce ninguna explotación activa. Timo habitual: mensajes que piden enviar los ZEC a «una dirección segura frente a los cuánticos»; es estafa, la migración se hace desde la propia cartera a una dirección propia. Zblind tiene una lección extra (/cuantica).
 UE: el reglamento contra el blanqueo (AMLR) prevé que desde julio de 2027 los proveedores de criptoactivos no gestionen criptomonedas con anonimato reforzado; la tenencia en carteras propias no se prohíbe.`;

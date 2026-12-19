@@ -75,7 +75,7 @@ export function nodesCard() {
 export function networkCard(n, ts, tz) {
   const pools = n.pools;
   const order = Object.keys(pools).sort((a, b) => pools[b] - pools[a]);
-  const name = (id) => ({ transparent: 'Transparente', sapling: 'Blindado Sapling', orchard: 'Blindado Orchard (antiguo: pásalo a Ironwood)', ironwood: 'Blindado Ironwood (el nuevo, desde julio de 2026)', sprout: 'Blindado Sprout (antiguo)', lockbox: 'Reserva para financiar el desarrollo' }[id] || `Blindado ${id[0].toUpperCase()}${id.slice(1)}`);
+  const name = (id) => ({ transparent: 'Transparente', sapling: 'Blindado Sapling (cerrado a fondos nuevos desde NU8: pásalo a Ironwood)', orchard: 'Blindado Orchard (antiguo: pásalo a Ironwood)', ironwood: 'Blindado Ironwood (el nuevo, desde julio de 2026)', sprout: 'Blindado Sprout (antiguo)', lockbox: 'Reserva para financiar el desarrollo' }[id] || `Blindado ${id[0].toUpperCase()}${id.slice(1)}`);
   const lines = [
     '🌐 <b>La red Zcash ahora</b>',
     '',
@@ -157,7 +157,8 @@ export const TIPS = [
   'Si recibes ZEC de un exchange en una dirección <code>t</code>, blíndalos en cuanto lleguen.',
   'Nadie regala criptomonedas. Si te prometen duplicar tu dinero, es una estafa.',
   'Zcash, como Bitcoin, tendrá como máximo 21 millones de monedas.',
-  '¿Tienes ZEC en Orchard? Actualiza tu cartera y pásalos a Ironwood, el nuevo fondo blindado.',
+  '¿Tienes ZEC en Orchard o en Sapling? Actualiza tu cartera y pásalos a Ironwood, el nuevo fondo blindado.',
+  'Si alguien te pide enviar tus ZEC a «una dirección segura frente a los ordenadores cuánticos», es un timo. La protección de NU8 se hace desde tu cartera, a una dirección tuya.',
   'Los memos cifrados de Zcash te dejan añadir un mensaje que solo lee quien recibe.',
   'Descarga las carteras siempre de la tienda oficial o de su web: hay copias falsas.',
   '¿Dudas? Pregúntamelo como lo dirías: «¿qué es una dirección blindada?».',

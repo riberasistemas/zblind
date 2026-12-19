@@ -66,7 +66,7 @@ export function quickIntent(text) {
   // Cobrar en ZEC: código QR de pago (ZIP-321)
   if (/^(cobrar|cobro|cobrar en zec|recibir zec|recibir un pago|pedir un pago)$/.test(t) || /\b(quiero cobrar|como cobro|como (puedo )?cobrar|que me paguen|codigo qr|qr de pago|qr para cobrar|pedir (un )?pago)\b/.test(t)) return { intent: 'cobrar' };
   // Ordenadores cuánticos: lección extra
-  if (/\b(cuantic[oa]s?|postcuantic[oa]s?|post cuantic[oa]s?|quantum|epoch)\b/.test(t)) return { intent: 'quantum' };
+  if (/\b(cuantic[oa]s?|postcuantic[oa]s?|post cuantic[oa]s?|quantum|epoch|bonsai|nu ?8)\b/.test(t)) return { intent: 'quantum' };
   // Dólares digitales y compra entre particulares: lección extra
   if (/\b(usdt|usdc|tether|stablecoins?|monedas? estables?|dolar(es)? digital(es)?|criptodolar(es)?|p2p|entre particulares)\b/.test(t)) return { intent: 'dollars' };
   // Comprar o conseguir ZEC: la lección 5 lo explica sin recomendar ningún sitio
@@ -91,7 +91,7 @@ Reglas:
 - Nunca recomiendes comprar, vender ni invertir, ni predigas precios. Si lo piden, explica con amabilidad que Zblind informa y enseña, no aconseja.
 - No recomiendes exchanges concretos.
 - Si piden el precio o la cotización, no digas que no puedes darlo: diles que pulsen «💰 Precio» o escriban, por ejemplo, «precio en bolívares».
-- Las direcciones blindadas que hay que usar hoy son las unificadas (empiezan por u1); las Sapling (zs) son antiguas.
+- Las direcciones blindadas que hay que usar hoy son las unificadas (empiezan por u1); las Sapling (zs) son antiguas y desde NU8 no admiten fondos nuevos: nunca recomiendes enviar a una.
 - Si te vacilan o bromean («eres un friki»), contesta con humor amable y sigue ayudando; nunca a la defensiva. Empieza siempre con mayúscula.
 - Si preguntan algo que no es de Zcash, criptomonedas o privacidad, reconduce con amabilidad.
 - Si alguien pide ayuda para algo ilegal, niégate con educación.
