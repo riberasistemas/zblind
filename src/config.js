@@ -34,9 +34,12 @@ export function loadConfig(vars = globalThis.process?.env ?? {}) {
   return {
     token: env('BOT_TOKEN', ''),
     adminIds: env('ADMIN_IDS', '').split(',').map((s) => Number(s.trim())).filter(Boolean),
+    // Cuentas del equipo que no cuentan en /stats: los administradores y, si hace falta, otras (secreto EQUIPO_IDS)
+    teamIds: [...new Set(`${env('ADMIN_IDS', '')},${env('EQUIPO_IDS', '')}`.split(',').map((s) => Number(s.trim())).filter(Boolean))],
     dailyAt: env('DAILY_AT', '09:00'), // resumen de cada mañana, a la hora de cada país
     maxAlerts: 10,
     aiQuestionsPerDay: 20, // preguntas a la IA por persona y día (la IA gratuita de Cloudflare tiene un cupo diario)
+    aiQuestionsTotal: 60, // y entre todos: el cupo (10.000 neuronas al día) se comparte con los demás bots de la cuenta
     subrequestBudget: Number(env('SUBREQUEST_BUDGET', 45)),
     channelId: Number(env('CHANNEL_ID', 0)) || null,
     // Donaciones con cuentas a la vista: dirección unificada de una cuenta SOLO para donaciones y su clave de

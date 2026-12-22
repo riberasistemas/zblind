@@ -37,7 +37,8 @@ export function createDb(d1) {
     setCountry: (id, country, tz) => run('UPDATE users SET country = ?, tz = ? WHERE id = ?', country, tz, id),
     setDaily: (id, on) => run('UPDATE users SET daily = ? WHERE id = ?', on ? 1 : 0, id),
     setLesson: (id, n) => run('UPDATE users SET lesson = ? WHERE id = ?', n, id),
-    setSeen: (id, n) => run('UPDATE users SET seen = ? WHERE id = ? AND seen < ?', n, id, n),
+    /** El curso avanza en orden: abrir una lección suelta desde el índice no cuenta. */
+    setSeen: (id, n) => run('UPDATE users SET seen = ? WHERE id = ? AND seen = ?', n, id, n - 1),
     setSource: (id, source) => run('UPDATE users SET source = ? WHERE id = ? AND source IS NULL', source, id),
     markBlocked: (id) => run('UPDATE users SET blocked = 1 WHERE id = ?', id),
     /** Gasta una pregunta a la IA del cupo diario. Devuelve las que quedan (-1 si no quedaba ninguna). */
@@ -48,28 +49,28 @@ export function createDb(d1) {
       await run('UPDATE users SET uses_date = ?, uses = ? WHERE id = ?', date, used + 1, id);
       return limit - used - 1;
     },
-    dailyUsers: () => all('SELECT id, tz, country, seen FROM users WHERE blocked = 0 AND daily = 1'),
-    sources: () => all("SELECT COALESCE(source, 'directo') AS source, COUNT(*) AS n FROM users GROUP BY 1 ORDER BY n DESC"),
-    /** Dónde se queda la gente: empezó el curso, llegó a la lección 2, lo acabó, volvió otro día, creó una alerta. */
-    async funnel(lessons) {
+    /** Solo quien ha elegido país: sin él no sabemos su hora y el resumen llegaría de madrugada a Latinoamérica. */
+    dailyUsers: () => all('SELECT id, tz, country, seen FROM users WHERE blocked = 0 AND daily = 1 AND country IS NOT NULL'),
+    /** De dónde llega la gente y hasta dónde avanza en el curso, sin el equipo. */
+    sources: (lessons, team = []) => all(
+      `SELECT COALESCE(source, 'directo') AS source, COUNT(*) AS n, SUM(seen > 1) AS second, SUM(seen >= ?) AS finished
+       FROM users WHERE id NOT IN (${team.map(() => '?').join(', ')}) GROUP BY 1 ORDER BY n DESC`, lessons, ...team),
+    async stats(now, lessons, team = []) {
+      const out = `NOT IN (${team.map(() => '?').join(', ')})`;
       const u = await first(
-        `SELECT SUM(seen > 0) AS started, SUM(seen > 1) AS second, SUM(seen >= ?) AS finished,
-                SUM(last_day > date(created_at / 1000, 'unixepoch')) AS back FROM users`, lessons);
-      const a = await first('SELECT COUNT(DISTINCT user_id) AS n FROM alerts');
-      return { started: u.started ?? 0, second: u.second ?? 0, finished: u.finished ?? 0, back: u.back ?? 0, alerts: a.n };
-    },
-    async stats(now) {
-      const u = await first('SELECT COUNT(*) AS users, SUM(blocked) AS blocked, SUM(created_at > ?) AS week FROM users', now - 7 * 864e5);
-      const a = await first('SELECT COUNT(*) AS n FROM alerts');
+        `SELECT COUNT(*) AS users, SUM(blocked) AS blocked, SUM(created_at > ?) AS week, SUM(last_day > ?) AS active, SUM(seen > 1) AS second, SUM(seen >= ?) AS finished,
+                SUM(last_day > date(created_at / 1000, 'unixepoch')) AS back FROM users WHERE id ${out}`,
+        now - 7 * 864e5, new Date(now - 7 * 864e5).toISOString().slice(0, 10), lessons, ...team);
+      const a = await first(`SELECT COUNT(*) AS n FROM alerts WHERE user_id ${out}`, ...team);
       const o = await first('SELECT COUNT(*) AS n FROM outbox');
-      return { users: u.users, blocked: u.blocked ?? 0, week: u.week ?? 0, alerts: a.n, outbox: o.n };
+      return { ...Object.fromEntries(Object.entries(u).map(([k, v]) => [k, v ?? 0])), alerts: a.n, outbox: o.n };
     },
     async deleteUserData(id) {
       await d1.batch([
         d1.prepare('DELETE FROM alerts WHERE user_id = ?').bind(id),
         d1.prepare('DELETE FROM outbox WHERE chat_id = ?').bind(id),
         d1.prepare('DELETE FROM users WHERE id = ?').bind(id),
-        d1.prepare('DELETE FROM kv WHERE k IN (?, ?, ?, ?)').bind(`cobro_dir:${id}`, `cobrando:${id}`, `opinando:${id}`, `copiando:${id}`),
+        d1.prepare('DELETE FROM kv WHERE k IN (?, ?, ?, ?, ?) OR k LIKE ?').bind(`cobro_dir:${id}`, `cobrando:${id}`, `opinando:${id}`, `copiando:${id}`, `donask:${id}`, `opinion:%:${id}`),
       ]);
     },
 
@@ -81,6 +82,7 @@ export function createDb(d1) {
     activeAlerts: () => all('SELECT a.* FROM alerts a JOIN users u ON u.id = a.user_id WHERE u.blocked = 0'),
     deleteAlerts: (ids) => deleteIn('alerts', ids),
 
+    clearModes: (id) => run('DELETE FROM kv WHERE k IN (?, ?)', `opinando:${id}`, `copiando:${id}`),
     kvGet: async (k) => (await first('SELECT v FROM kv WHERE k = ?', k))?.v ?? null,
     kvSet: (k, v) => run(`INSERT INTO kv (k, v) VALUES (?, ?)${KV_UPSERT}`, k, String(v)),
     kvPrefix: (prefix) => all('SELECT k, v FROM kv WHERE k LIKE ? ORDER BY k', `${prefix}%`),

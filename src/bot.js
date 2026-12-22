@@ -12,6 +12,7 @@ import { fetchRates, fetchCandles, fetchMaya, fetchNetwork } from './market.js';
 import * as C from './copias.js';
 import * as Z from './cobro.js';
 import { qrPng } from './qr.js';
+import { hasSecret } from './semilla.js';
 
 export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { fetchRates, fetchCandles, fetchMaya, fetchNetwork }, http = (...a) => fetch(...a) }) {
   const reply = (chatId, text, extra = {}) => api.call('sendMessage', message(chatId, text, extra));
@@ -31,7 +32,7 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
         console.error('[precio]', e.message);
       }
     }
-    return p?.rates ?? null;
+    return fresh(p, 30 * 60_000) ? p.rates : null; // si la fuente lleva media hora caída, mejor decirlo que dar un precio viejo
   }
 
   async function network() {
@@ -44,7 +45,7 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
         console.error('[red]', e.message);
       }
     }
-    return n;
+    return fresh(n, 6 * 3600_000) ? n : null;
   }
 
   // Los tres primeros pasos, en grande, para quien no sabe por dónde empezar
@@ -80,9 +81,10 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
     const country = cur && cur.currency !== own.currency ? { ...own, currency: cur.currency, currencyName: cur.currencyName, also: null } : own;
     const rates = await prices(id);
     if (!rates) return reply(chatId, T.noData);
-    if (!rates[country.currency]) return reply(chatId, T.noCurrency(cur.currencyName));
-    const chg = (await kvJson(`chg:${id}`))?.chg ?? null;
-    const maya = id === 'ZEC' ? await kvJson('maya') : null;
+    if (!rates[country.currency]) return reply(chatId, T.noCurrency(country.currencyName));
+    const recent = (x) => (fresh(x, 2 * 3600_000) ? x : null);
+    const chg = recent(await kvJson(`chg:${id}`))?.chg ?? null;
+    const maya = id === 'ZEC' ? recent(await kvJson('maya')) : null;
     const btcRatio = id === 'ZEC' ? rates.BTC : null;
     const extra = assetButtons(id);
     if (!user.country) extra.reply_markup.inline_keyboard.push([{ text: '🌎 Verlo en la moneda de mi país', callback_data: 'set:country' }]);
@@ -135,15 +137,26 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
   const firstSteps = (chatId, user) => (user.seen ? reply(chatId, T.firstSteps, startButtons) : sendLesson(chatId, user, 0));
 
   async function sendLesson(chatId, user, i) {
-    const n = Math.max(0, Math.min(LESSONS.length - 1, i));
-    // lesson = la última que ha abierto (para «no lo entiendo»); seen = hasta dónde llegó (no baja nunca)
-    const firstFinish = n === LESSONS.length - 1 && (user.seen ?? 0) < LESSONS.length;
+    const n = Math.max(0, Math.min(LESSONS.length - 1, Math.trunc(i) || 0));
+    // lesson = la última que ha abierto (para «no lo entiendo»); seen = hasta dónde llegó en orden (saltar a una suelta no cuenta)
+    const firstFinish = n === LESSONS.length - 1 && user.seen === n;
     await db.setLesson(user.id, n);
     await db.setSeen(user.id, n + 1);
-    const out = await reply(chatId, R.lesson(n), R.lessonButtons(n, canDonate));
+    const out = await reply(chatId, R.lesson(n), R.lessonButtons(n, canDonate, n === 1 && !user.country));
     // La primera vez que llega al final: diploma y un botón para pasarle el curso a alguien
     if (firstFinish) await reply(chatId, R.diploma(user.first_name, clock(), countryOf(user).tz), R.inviteButton());
     return out;
+  }
+
+  /** Gasta una pregunta a la IA. Devuelve el aviso si no queda cupo (el de la persona o el de todo el bot), o null si puede seguir. */
+  async function spendAI(user, now) {
+    const day = new Date(now).toISOString().slice(0, 10); // el cupo gratis de Cloudflare se renueva a las 00:00 UTC
+    const total = await kvJson('ia_dia');
+    const used = total?.day === day ? total.n : 0;
+    if (used >= cfg.aiQuestionsTotal) return T.limitAITotal;
+    if ((await db.consumeUse(user.id, madrid(now, countryOf(user).tz).date, cfg.aiQuestionsPerDay)) < 0) return T.limitAI(cfg.aiQuestionsPerDay);
+    await db.kvSet('ia_dia', JSON.stringify({ day, n: used + 1 }));
+    return null;
   }
 
   /** «No lo entiendo»: la última lección, otra vez y más fácil, con un ejemplo de la vida diaria. */
@@ -151,8 +164,8 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
     // La última lección que ha abierto (puede haber vuelto atrás), no la más lejana a la que llegó
     const cur = Math.max(0, Math.min(LESSONS.length - 1, user.lesson ?? 0));
     const l = LESSONS[cur];
-    const left = await db.consumeUse(user.id, madrid(now, countryOf(user).tz).date, cfg.aiQuestionsPerDay);
-    if (left < 0) return reply(chatId, T.limitAI(cfg.aiQuestionsPerDay));
+    const limit = await spendAI(user, now);
+    if (limit) return reply(chatId, limit);
     const plain = l.text.join('\n').replace(/<[^>]+>/g, '');
     const r = await answer(ai, `No he entendido esta lección. Explícamela otra vez con palabras más sencillas y un ejemplo de la vida diaria:\n${l.title}\n${plain}`, countryOf(user));
     return reply(chatId, r ? `🎓 <b>${R.esc(l.title)}</b>, más fácil:\n\n${R.esc(r)}` : T.aiFail, R.lessonButtons(cur, canDonate));
@@ -160,12 +173,14 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
 
   // --- alertas ---
 
-  async function createAlert(chatId, user, assetId, op, price) {
-    const country = countryOf(user);
+  async function createAlert(chatId, user, assetId, op, price, cur = null) {
+    const own = countryOf(user);
+    const country = cur && cur.currency !== own.currency ? { ...own, ...cur } : own; // «700 dólares» son dólares, viva donde viva
     const count = await db.countAlerts(user.id);
     if (count >= cfg.maxAlerts) return reply(chatId, T.alertTooMany(count));
     const rates = await prices(assetId);
     const now = rates?.[country.currency];
+    if (rates && !now) return reply(chatId, T.noCurrency(country.currencyName));
     const asset = ASSETS[assetId];
     if (now && ((op === '>' && now >= price) || (op === '<' && now <= price))) return reply(chatId, T.alertAlready(asset, op, price, country));
     const id = await db.addAlert({ userId: user.id, asset: assetId, op, price, currency: country.currency, ts: clock() });
@@ -449,6 +464,16 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
 
   // --- texto libre ---
 
+  // «en pesos» sin decir cuáles: los de su país si usa pesos; si no, mexicanos. null = la moneda de su país
+  const askedCurrency = (it, user) => (it.currency ? { currency: it.currency, currencyName: it.currencyName }
+    : it.pesos && !/pesos/.test(countryOf(user).currencyName) ? { currency: 'MXN', currencyName: 'pesos mexicanos' } : null);
+
+  /** Frase de recuperación o clave privada: se borra del chat y no se guarda, no se reenvía y no llega a la IA. */
+  async function stopSecret(msg) {
+    const gone = await api.call('deleteMessage', { chat_id: msg.chat.id, message_id: msg.message_id }).then(() => true, () => false);
+    return reply(msg.chat.id, T.secret(gone));
+  }
+
   async function onText(msg, user, now) {
     if (await takeFeedback(msg, user, now)) return;
     if (await takeCopia(msg, user, now)) return;
@@ -459,11 +484,7 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
     if (!R.BUTTONS[text] && /(https?:\/\/|t\.me\/|^@[a-z])/i.test(text)) return copiaReply(chatId, text);
     const it = R.BUTTONS[text] ? { intent: R.BUTTONS[text] } : quickIntent(text);
     switch (it?.intent) {
-      case 'price': {
-        // «precio en pesos» sin decir cuáles: los de su país si usa pesos; si no, mexicanos
-        const cur = it.currency ? it : it.pesos && !/pesos/.test(countryOf(user).currencyName) ? { currency: 'MXN', currencyName: 'pesos mexicanos' } : null;
-        return cmdPrice(chatId, user, it.asset || 'ZEC', cur);
-      }
+      case 'price': return cmdPrice(chatId, user, it.asset || 'ZEC', askedCurrency(it, user));
       case 'lesson': return sendLesson(chatId, user, it.n);
       case 'simpler': return explainSimpler(chatId, user, now);
       case 'chart': return sendChart(chatId, user, it.asset || 'ZEC');
@@ -472,7 +493,7 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
       case 'network': return cmdNetwork(chatId, user);
       case 'nodes': return cmdNodes(chatId, user);
       case 'alerts': return cmdAlerts(chatId, user);
-      case 'alert': return createAlert(chatId, user, it.asset, it.op, it.price);
+      case 'alert': return createAlert(chatId, user, it.asset, it.op, it.price, askedCurrency(it, user));
       case 'alert_help': return alertHelp(chatId, user);
       case 'hello': return reply(chatId, T.hello(msg.from.first_name), startButtons);
       case 'settings': return cmdSettings(chatId, user);
@@ -488,8 +509,8 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
       case 'donate': return cmdDonate(chatId);
     }
     // Pregunta libre: la responde la IA (con cupo diario)
-    const left = await db.consumeUse(user.id, madrid(now, countryOf(user).tz).date, cfg.aiQuestionsPerDay);
-    if (left < 0) return reply(chatId, T.limitAI(cfg.aiQuestionsPerDay));
+    const limit = await spendAI(user, now);
+    if (limit) return reply(chatId, limit);
     await api.call('sendChatAction', { chat_id: chatId, action: 'typing' }).catch(() => {});
     const r = await answer(ai, text, countryOf(user));
     return reply(chatId, r ? `${R.esc(r)}\n\n<i>${R.DISCLAIMER}</i>` : T.aiFail);
@@ -503,6 +524,7 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
     if (!cq.from) return;
     const now = clock();
     const user = await db.upsertUser(cq.from, now);
+    await db.clearModes(user.id); // si toca otro botón, lo próximo que escriba ya no es una opinión ni algo que comprobar
     const chatId = cq.from.id;
     const c = countryById(id);
     if (kind === 'tz' && c) {
@@ -543,10 +565,10 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
 
   async function cmdAdmin(cmd, chatId, arg, now) {
     if (cmd === 'stats') {
-      const s = await db.stats(now);
-      const src = (await db.sources()).map((r) => `${r.source} ${r.n}`).join(' · ');
-      const f = await db.funnel(LESSONS.length);
-      return reply(chatId, `Usuarios ${s.users} (+${s.week} esta semana) · bloqueados ${s.blocked}\nAlertas ${s.alerts} · cola ${s.outbox}\nOrigen: ${R.esc(src)}\nCurso: empezaron ${f.started} · lección 2 ${f.second} · acabaron ${f.finished}\nVolvieron otro día ${f.back} · con alerta ${f.alerts}`);
+      // Sin las cuentas del equipo. La lección 1 se envía sola al entrar: abrirla no cuenta como empezar
+      const s = await db.stats(now, LESSONS.length, cfg.teamIds);
+      const src = (await db.sources(LESSONS.length, cfg.teamIds)).map((r) => `• ${R.esc(r.source)}: ${r.n} · pasaron de la 1: ${r.second} · acabaron: ${r.finished}`).join('\n');
+      return reply(chatId, `📊 <b>Sin el equipo</b> (${cfg.teamIds.length} cuentas fuera)\nAbrieron el bot ${s.users} (+${s.week} en 7 días) · activas en 7 días ${s.active} · bloqueados ${s.blocked}\nCurso: pasaron de la lección 1 ${s.second} · acabaron ${s.finished}\nVolvieron otro día ${s.back} · alertas activas ${s.alerts} · cola ${s.outbox}\n\n<b>Por origen</b>\n${src || '—'}`);
     }
     if (cmd === 'responder') {
       const m = arg.match(/^(\d+)\s+([\s\S]+)$/);
@@ -579,12 +601,14 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
     if (msg.from.is_bot || msg.pinned_message) return;
     if (!msg.text) return reply(msg.chat.id, 'Por ahora entiendo texto: escríbeme tu pregunta o usa los botones de abajo 👇');
     const user = await db.upsertUser(msg.from, now);
+    if (hasSecret(msg.text)) return stopSecret(msg);
     if (!msg.text.startsWith('/')) return onText(msg, user, now);
 
     const [head, ...rest] = msg.text.trim().split(/\s+/);
     const cmd = head.slice(1).split('@')[0].toLowerCase();
     const arg = rest.join(' ');
     const chatId = msg.chat.id;
+    await db.clearModes(user.id);
     switch (cmd) {
       case 'start':
         if (/^[A-Za-z0-9_-]{1,64}$/.test(arg)) await db.setSource(user.id, arg.toLowerCase());

@@ -51,7 +51,7 @@ export async function drainOutbox(api, db, budget, perSecond = 25) {
       await api.call('sendMessage', message(m.chat_id, m.text));
       sent++;
     } catch (e) {
-      if (e.code === 429) break; // Telegram pide pausa: este y el resto, en la próxima tanda
+      if (!e.code || e.code === 429 || e.code >= 500) break; // red caída, pausa o fallo de Telegram: este y el resto, en la próxima tanda
       if (e.code === 403) await db.markBlocked(m.chat_id);
       else console.error('[outbox]', m.chat_id, e.message);
     }

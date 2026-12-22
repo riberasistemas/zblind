@@ -2,6 +2,8 @@
 // Sin IA a propósito: reglas fijas, para no inventarse nada. La lista oficial sale del directorio de z.cash/ecosystem
 // (revisado el 26/10/2026). Que algo no esté en la lista no significa que sea falso: solo que no podemos confirmarlo.
 
+import { NODES } from './render.js';
+
 const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 /** Webs oficiales: dominio → quién es. Vale también cualquier subdominio (www., docs., …). */
@@ -29,6 +31,12 @@ export const OFFICIAL_SITES = {
 
 /** Nuestras propias cuentas, para el sello de autenticidad. */
 export const OFFICIAL_HANDLES = { zblindbot: 'Zblind, este bot', zashcash_bot: 'el antiguo Zash, que solo remite a @ZblindBot', zcashesp: 'el canal de la comunidad Zcash en Español', zcashespchat: 'el grupo de conversación de Zcash en Español' };
+
+/** Nuestras páginas en sitios donde cualquiera puede abrir una: solo vale esta dirección exacta. */
+const OWN_PAGES = { 'zecfund.me/f/zblind-learn-zcash-in-spanish-free-and-ad-free': 'la campaña de Zblind en ZecFund', 'giveth.io/project/zblind-learn-zcash-in-spanish': 'la página de Zblind en Giveth', 'github.com/riberasistemas/zblind': 'el código público de Zblind en GitHub', 'github.com/5wt6fw45nt-design/zblind': 'el código público de Zblind en GitHub', 'github.com/5wt6fw45nt-design/zash': 'el código público de Zblind en GitHub', 'youtube.com/@zcashesp': 'el canal de YouTube de Zcash en Español', 'youtube.com/@zcastesp': 'el canal de YouTube de Zcast' };
+/** Sitios conocidos del mundo Zcash donde publica cualquiera: el sitio es real, pero no responde por quien pide. */
+const PLATFORMS = { 'zecfund.me': 'ZecFund, una web de campañas en ZEC', 'free2z.cash': 'Free2z, una web de creadores que cobran en ZEC', 'giveth.io': 'Giveth, una web de donaciones', 'github.com': 'GitHub, una web de código' };
+const NODE_HOSTS = new Set(NODES.map(([h]) => h.split(':')[0]));
 
 // Palabras que usan las copias para parecer oficiales (en dominios y nombres de usuario)
 const BRANDS = ['zcash', 'zec', 'zodl', 'zashi', 'zingo', 'zblind', 'zechub', 'zfnd', 'electriccoin', 'keystone', 'vultisig', 'unstoppable', 'vizor', 'leodex'];
@@ -83,7 +91,7 @@ const NAME_INFO = {
   vultisig: 'es una cartera que está en la lista oficial de z.cash.',
   zechub: 'es la wiki de la comunidad de Zcash.',
   zcash: 'el directorio oficial de carteras está en z.cash/ecosystem, y nadie de Zcash te escribirá por privado para ayudarte con tu cartera.',
-  zblind: 'soy yo, @ZblindBot. Nunca te escribo primero ni te pido tu frase ni dinero.',
+  zblind: 'soy yo, @ZblindBot. Solo te mando lo que tú activas (alertas y resumen) y nunca te pido tu frase ni dinero.',
 };
 const NAME_LABEL = { zodl: 'Zodl', zashi: 'Zashi (ahora Zodl)', zingo: 'Zingo!', edge: 'Edge', keystone: 'Keystone', unstoppable: 'Unstoppable', vizor: 'Vizor', vultisig: 'Vultisig', zechub: 'ZecHub', zcash: 'Zcash', zblind: 'Zblind' };
 
@@ -98,23 +106,39 @@ function addressKind(a) {
 
 /** Analiza lo que pega la persona. Devuelve { verdict: 'red'|'ok'|'unknown'|'empty', lines: [...] }. */
 export function analyze(input) {
-  const raw = String(input || '').slice(0, 4000).replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, ' '); // los correos no son enlaces ni cuentas
-  const t = norm(raw);
   const lines = [];
   let red = 0, ok = 0, unknown = 0;
+  let raw = String(input || '').slice(0, 4000);
+  // https://zodl.com@otra.com lleva a otra.com: lo de antes de la arroba es un disfraz
+  raw = raw.replace(/https?:\/\/[^\s/?#\\]*@([^\s/?#\\]+)\S*/gi, (_, host) => {
+    red++;
+    lines.push(`🚩 Ese enlace <b>esconde a dónde va</b>: lo que hay antes de la arroba es un disfraz. En realidad lleva a <code>${host.replace(/[<>&]/g, '')}</code>.`);
+    return ' ';
+  });
+  // Letras griegas o cirílicas que se ven iguales que las nuestras (zоdl.com), también en su forma «xn--»
+  raw = raw.replace(/(?:https?:\/\/)?(?=[\p{L}\p{N}.-]*(?:\p{Script=Cyrillic}|\p{Script=Greek}|xn--))[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+\S*/giu, () => {
+    red++;
+    lines.push('🚩 Esa web usa <b>letras de otro alfabeto</b> que se confunden con las nuestras. Es un truco habitual para imitar webs conocidas.');
+    return ' ';
+  });
+  raw = raw.replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, ' '); // los correos no son enlaces ni cuentas
+  const t = norm(raw);
   const seen = new Set();
 
   // Enlaces y dominios (con o sin https://), menos los de Telegram, que van aparte
   for (const m of raw.matchAll(/(?:https?:\/\/)?((?:[a-z0-9-]+\.)+[a-z]{2,})(?:\/[^\s]*)?/gi)) {
     const host = m[1].toLowerCase().replace(/^www\./, '');
-    if (host === 'github.com' && /github\.com\/(riberasistemas|5wt6fw45nt-design)\/(zblind|zash)\b/i.test(m[0])) {
-      if (!seen.has('repo')) { seen.add('repo'); ok++; lines.push('✅ Es el código público de Zblind en GitHub.'); }
+    const page = m[0].toLowerCase().replace(/^https?:\/\//, '').replace(/^(www|m)\./, '').replace(/[?#].*$/, '').replace(/[/.,;:)]+$/, '');
+    if (OWN_PAGES[page]) {
+      if (!seen.has(page)) { seen.add(page); ok++; lines.push(`✅ Es ${OWN_PAGES[page]}.`); }
       continue;
     }
     if (seen.has(host) || /^(t\.me|telegram\.me|telegram\.org)$/.test(host) || /^\d/.test(host)) continue;
     seen.add(host);
     const off = official(host);
     if (off) { ok++; lines.push(`✅ <code>${host}</code> es la web oficial de ${OFFICIAL_SITES[off]}.`); continue; }
+    if (NODE_HOSTS.has(host)) { ok++; lines.push(`✅ <code>${host}</code> es uno de los nodos públicos de nuestra lista (/nodos).`); continue; }
+    if (PLATFORMS[host]) { unknown++; lines.push(`⚪ <code>${host}</code> es ${PLATFORMS[host]}. El sitio es real, pero cualquiera puede publicar ahí: comprueba quién está detrás de esa página.`); continue; }
     const fake = imitates(host);
     if (fake) { red++; lines.push(`🚩 <code>${host}</code> se parece a ${fake}, pero <b>no es su web oficial</b>. Muy probablemente es una copia.`); continue; }
     unknown++;
@@ -166,12 +190,15 @@ const HEAD = {
   info: '🔎 <b>Esto es lo que sé:</b>',
 };
 
-export const SEAL = '🛡️ El Zblind de verdad es @ZblindBot. Nunca te escribe primero, nunca te pide tu frase de recuperación ni dinero, y su código es público.';
+export const SEAL = '🛡️ El Zblind de verdad es @ZblindBot. Solo te manda lo que tú activas (alertas y resumen), nunca te pide tu frase de recuperación ni dinero, y su código es público.';
 
 export function report(input) {
   const { verdict, lines } = analyze(input);
   if (verdict === 'empty') return null;
-  return [HEAD[verdict], '', ...lines, '', verdict === 'red' ? 'No pulses enlaces, no envíes nada y no des tu frase. Si ya la diste, crea una cartera nueva y pasa allí lo que te quede cuanto antes.' : verdict === 'info' ? 'Para descargar una cartera, entra tú mismo a <b>z.cash/ecosystem</b> desde el navegador y sigue sus enlaces.' : 'Si dudas, entra tú mismo a <b>z.cash/ecosystem</b> desde el navegador en vez de usar el enlace que te pasaron.', '', `<i>${SEAL}</i>`].join('\n');
+  // Lo peligroso primero, y sin pasar del tamaño de un mensaje de Telegram
+  const top = [...lines.filter((l) => l.startsWith('🚩')), ...lines.filter((l) => !l.startsWith('🚩'))];
+  const shown = top.length > 10 ? [...top.slice(0, 10), `…y ${top.length - 10} más.`] : top;
+  return [HEAD[verdict], '', ...shown, '', verdict === 'red' ? 'No pulses enlaces, no envíes nada y no des tu frase. Si ya la diste, crea una cartera nueva y pasa allí lo que te quede cuanto antes.' : verdict === 'info' ? 'Para descargar una cartera, entra tú mismo a <b>z.cash/ecosystem</b> desde el navegador y sigue sus enlaces.' : 'Si dudas, entra tú mismo a <b>z.cash/ecosystem</b> desde el navegador en vez de usar el enlace que te pasaron.', '', `<i>${SEAL}</i>`].join('\n');
 }
 
 export const ASK = [
@@ -199,7 +226,7 @@ export const LESSON_COPIAS = {
     '4. <b>Descarga las carteras desde z.cash/ecosystem</b> o desde la tienda oficial. Mira el nombre exacto: una letra cambiada ya es otra web.',
     '5. <b>Desconfía de las prisas.</b> «Urgente», «tu cartera está bloqueada» o «solo hoy» son para que no pienses.',
     '',
-    '<b>Cómo saber que hablas con Zblind:</b> el de verdad es @ZblindBot, nunca te escribe primero y su código es público en GitHub.',
+    '<b>Cómo saber que hablas con Zblind:</b> el de verdad es @ZblindBot, solo te manda lo que tú activas y su código es público en GitHub.',
     '',
     '¿Tienes dudas con algo? Pulsa «🔎 ¿Es esto una copia?» y pégamelo.',
   ],

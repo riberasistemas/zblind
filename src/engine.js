@@ -15,6 +15,7 @@ export function createEngine({ db, cfg, data = { fetchRates, fetchCandles, fetch
   const read = (kv, k) => (kv.get(k) ? JSON.parse(kv.get(k)) : null);
 
   async function tick(now = Date.now()) {
+    const recent = (x, ms) => (x && now - x.at < ms ? x : null);
     const kv = await db.kvAll();
     const writes = new Map();
     const set = (k, v) => {
@@ -58,7 +59,7 @@ export function createEngine({ db, cfg, data = { fetchRates, fetchCandles, fetch
     }
 
     // 3. Alertas (en la moneda de cada usuario)
-    const px = Object.fromEntries(Object.keys(ASSETS).map((id) => [id, read(kv, `px:${id}`)]));
+    const px = Object.fromEntries(Object.keys(ASSETS).map((id) => [id, recent(read(kv, `px:${id}`), 30 * MIN)])); // con precios viejos no salta ninguna alerta
     const alerts = await db.activeAlerts();
     const hits = [];
     for (const al of alerts) {
@@ -92,8 +93,8 @@ export function createEngine({ db, cfg, data = { fetchRates, fetchCandles, fetch
       due.add(z.tz);
     }
     if (due.size) {
-      const net = read(kv, 'net');
-      const chg = read(kv, 'chg:ZEC')?.chg ?? null;
+      const net = recent(read(kv, 'net'), 6 * 60 * MIN);
+      const chg = recent(read(kv, 'chg:ZEC'), 2 * 60 * MIN)?.chg ?? null;
       const day = Math.floor(now / 864e5);
       const tip = R.TIPS[day % R.TIPS.length];
       const cache = new Map();

@@ -54,7 +54,9 @@ export function quickIntent(text) {
   const al = t.match(/(?:avisame|aviseme|alerta|alertame|avisa)(?: cuando| si)?(?: el| la)? ?(zcash|zec|bitcoin|btc)? (pasa de|pase de|supera|supere|sube de|suba de|sube a|suba a|por encima de|mas de|llega a|llegue a|baja de|baje de|cae de|caiga de|baja a|baje a|por debajo de|menos de|>|<) \$?([\d.,]+k?)/);
   if (al) {
     const price = parseNumber(al[3]);
-    if (price) return { intent: 'alert', asset: al[1] ? assetIn(al[1]) : 'ZEC', op: /baja|baje|cae|caiga|debajo|menos|</.test(al[2]) ? '<' : '>', price };
+    const rest = t.slice(al.index + al[0].length, al.index + al[0].length + 30); // la moneda que diga: «700 dólares»
+    const cur = currencyIn(rest) || (/\bpesos?\b/.test(rest) ? { pesos: true } : {});
+    if (price) return { intent: 'alert', asset: al[1] ? assetIn(al[1]) : 'ZEC', op: /baja|baje|cae|caiga|debajo|menos|</.test(al[2]) ? '<' : '>', price, ...cur };
   }
   if (/^(alerta|alertas|avisame|poner alerta|crear alerta)$/.test(t)) return { intent: 'alert_help' };
   if (/\b(grafico|grafica|chart)\b/.test(t)) return { intent: 'chart', asset: assetIn(t) };

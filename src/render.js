@@ -56,7 +56,7 @@ export function priceCard({ asset, rates, chg, country, maya, btcRatio }) {
 
 /** Nodos públicos de carteras ligeras. Lista fija, comprobada a mano: hosh.zec.rocks (el monitor que usábamos) dejó de actualizarse.
  *  Para revisarla: pedir GetLightdInfo a cada uno y comprobar que su bloque coincide con el de la red. */
-export const NODES_CHECKED = '15/12/2026';
+export const NODES_CHECKED = '22/12/2026';
 export const NODES = [
   ['zec.rocks:443', 'Zec.rocks'], ['na.zec.rocks:443', 'Zec.rocks, Norteamérica'], ['eu.zec.rocks:443', 'Zec.rocks, Europa'], ['sa.zec.rocks:443', 'Zec.rocks, Sudamérica'],
   ['zec-node.cakewallet.com:443', 'Cake Wallet'], ['lwd.zcashexplorer.app:9067', 'Zcash Explorer'],
@@ -94,7 +94,7 @@ export function lesson(i) {
   const l = LESSONS[i];
   return `🎓 <b>${l.title}</b>  <i>(${i + 1}/${LESSONS.length})</i>\n\n${l.text.join('\n')}`;
 }
-export function lessonButtons(i, canDonate = false) {
+export function lessonButtons(i, canDonate = false, askCountry = false) {
   const row = [];
   if (i > 0) row.push({ text: '⬅️ Anterior', callback_data: `l:${i - 1}` });
   if (i < LESSONS.length - 1) row.push({ text: 'Siguiente ➡️', callback_data: `l:${i + 1}` });
@@ -103,7 +103,7 @@ export function lessonButtons(i, canDonate = false) {
     ? [...(canDonate ? [[{ text: '💛 Apoya a Zblind con ZEC', callback_data: 'x:donar' }]] : []), [{ text: '🛡️ Guía de privacidad', callback_data: 'x:privacy' }], [{ text: '🎥 Sigue con vídeos y artículos de la comunidad', callback_data: 'x:comunidad' }], [{ text: '💬 ¿Qué te ha parecido? Cuéntamelo', callback_data: 'set:feedback' }]]
     : i === 4 ? [[{ text: '💵 Dólares digitales y compra entre particulares', callback_data: 'dd:0' }]]
     : i === 7 ? [[{ text: '⚛️ ¿Y los ordenadores cuánticos?', callback_data: 'qc:0' }]] : [];
-  return { reply_markup: { inline_keyboard: [row, ...end, [{ text: '❓ Tengo una duda', callback_data: 'x:duda' }, { text: '📚 Índice del curso', callback_data: 'l:idx' }]].filter((r) => r.length) } };
+  return { reply_markup: { inline_keyboard: [row, ...(askCountry ? [[{ text: '☀️ Elige tu país y recibe un resumen cada mañana', callback_data: 'set:country' }]] : []), ...end, [{ text: '❓ Tengo una duda', callback_data: 'x:duda' }, { text: '📚 Índice del curso', callback_data: 'l:idx' }]].filter((r) => r.length) } };
 }
 /** Contenido de la comunidad hispana de Zcash (Zcash en Español), para seguir aprendiendo fuera del bot. */
 export const community = () => ({
@@ -189,9 +189,9 @@ export const T = {
     '📥 <b>Cobrar en ZEC</b> con un código QR, directo a tu cartera.',
     '❓ <b>Pregúntame</b> lo que quieras, por ejemplo «¿qué es una cartera?».',
     '',
-    '☀️ Cada mañana te mando un resumen (se apaga en ⚙️ Ajustes). El resto, en el botón ☰ <b>Menú</b>.',
+    '☀️ Si eliges tu país en ⚙️ Ajustes, cada mañana te mando un resumen (se apaga ahí mismo). El resto, en el botón ☰ <b>Menú</b>.',
     '',
-    '🛡️ Soy @ZblindBot. Nunca te escribo primero ni te pido tu frase de recuperación ni dinero.',
+    '🛡️ Soy @ZblindBot. Solo te mando lo que tú activas (alertas y resumen) y nunca te pido tu frase de recuperación ni dinero.',
     `<i>Gratis y de código abierto. ${DISCLAIMER}</i>`,
   ].join('\n'),
   friendHello: '👋 ¡Hola! Alguien te ha pasado Zblind. Empezamos por la primera lección: se lee en un minuto.',
@@ -216,6 +216,8 @@ export const T = {
   alertDeleted: (id) => `Alerta #${id} borrada.`,
   alertNotFound: 'No encuentro esa alerta.',
   limitAI: (n) => `Hoy ya me has hecho ${n} preguntas, el máximo diario (la IA gratuita tiene un cupo). Mañana, más. Mientras, tienes el curso en «🎓 Aprende Zcash».`,
+  limitAITotal: 'Por hoy se ha agotado el cupo gratuito de preguntas de Zblind. Mañana vuelve. Mientras, tienes el curso en «🎓 Aprende Zcash» y al grupo de la comunidad en «💬 Comunidad».',
+  secret: (gone) => `🚨 <b>Eso parece una frase de recuperación o una clave privada.</b>\n\n${gone ? 'He borrado tu mensaje de este chat.' : 'Borra ese mensaje ahora mismo (mantén el dedo encima → Eliminar).'} No la he guardado ni se la he pasado a nadie, tampoco a la IA.\n\nQuien la tenga puede vaciar tu cartera. Si es de una cartera con dinero, lo más prudente es crear otra nueva y pasar allí tus fondos. No la escribas en ningún chat ni en ninguna web.`,
   aiFail: 'Ahora no puedo responder a eso. Mira el curso en «🎓 Aprende Zcash» o la wiki de la comunidad: zechub.wiki',
   smalltalk: '👍 Aquí estoy si tienes cualquier duda sobre Zcash.',
   chartCaption: (a) => `${esc(a.name)} · últimas 72 horas (dólares)\n<i>Fuente: Coinbase. ${DISCLAIMER}</i>`,
@@ -234,7 +236,7 @@ export const T = {
     '1. Zblind es gratuito y de código abierto. No hay pagos ni Premium.',
     '2. Zblind informa y enseña sobre Zcash. No es asesoramiento financiero ni recomienda comprar, vender o invertir, ni recomienda exchanges.',
     '3. Fuentes: Coinbase (precios), Maya Protocol (precio descentralizado) y el explorador de Nighthawk (datos de la red Zcash). Pueden fallar o retrasarse.',
-    '4. Guardamos tu ID de Telegram, tu nombre de usuario, tu país, tus alertas y, solo si pides que la recuerde, tu dirección de cobro. Nada más. Los códigos QR de cobro se hacen en nuestro servidor, sin servicios externos. No se vende ni se comparte. Para responder a tus preguntas usamos la inteligencia artificial de Cloudflare, que no guarda tus mensajes. /borrar_mis_datos lo borra todo.',
+    '4. Guardamos tu ID de Telegram, tu nombre de usuario, tu país, tus alertas y, solo si pides que la recuerde, tu dirección de cobro. También tu nombre de Telegram, por dónde llegaste al bot, por qué lección vas, cuántas preguntas haces al día (no su texto), el último día que lo usaste y las opiniones que nos mandas con «💬 Tu opinión», que lee una persona del equipo. Los códigos QR de cobro se hacen en nuestro servidor, sin servicios externos. No se vende ni se comparte. Para responder a tus preguntas usamos la inteligencia artificial de Cloudflare, que no guarda tus mensajes. /borrar_mis_datos borra todo eso de nuestra base de datos.',
     '5. Zcash es una marca de sus titulares; Zblind es un proyecto independiente de la comunidad.',
     '6. Responsable: Augusto Martín (riberasistemas) · hola@riberasistemas.com',
   ].join('\n'),

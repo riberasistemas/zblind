@@ -175,13 +175,13 @@ test('recorrido: la lección siguiente llega en el resumen, /aprende sigue por a
   assert.match(s.last(2), /Te toca: <b>3\./);
   await s.msg(2, '/aprende');
   assert.match(s.last(2), /\(3\//);
-  await s.tap(2, `l:${LESSONS.length - 1}`);
+  for (let i = 3; i < LESSONS.length; i++) await s.tap(2, `l:${i}`);
   s.at(Date.UTC(2026, 9, 16, 7, 5));
   await s.msg(2, 'hola');
   await s.tick();
   assert.doesNotMatch(s.last(2), /Te toca/);
   await s.msg(999, '/stats');
-  assert.match(s.last(999), /empezaron 1 · lección 2 1 · acabaron 1/);
+  assert.match(s.last(999), /pasaron de la lección 1 1 · acabaron 1/);
   assert.match(s.last(999), /Volvieron otro día 1/);
 });
 
@@ -341,7 +341,7 @@ test('diploma una sola vez al acabar, botón para pasar el curso y /start amigo 
   await s.msg(8, '/start amigo');
   assert.match(s.to(8)[0].text, /te ha pasado Zblind/);
   assert.match(s.to(8).at(-1).text, /1\. ¿Qué es Zcash\?/);
-  assert.equal((await s.db.sources()).find((r) => r.source === 'amigo')?.n, 1);
+  assert.equal((await s.db.sources(LESSONS.length)).find((r) => r.source === 'amigo')?.n, 1);
 });
 
 test('el saludo del pódcast va antes de las instrucciones y «no lo entiendo» explica la lección que estás viendo', async () => {
