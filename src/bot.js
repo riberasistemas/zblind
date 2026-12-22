@@ -563,12 +563,39 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
 
   // --- admin ---
 
+  // Cuentas del equipo: las de los secretos más las marcadas con /equipo. No cuentan en /stats
+  const marked = async () => (await kvJson('equipo')) ?? [];
+  const setMarked = (ids) => db.kvSet('equipo', JSON.stringify([...new Set(ids)]));
+  const team = async () => [...new Set([...cfg.teamIds, ...(await marked())])];
+
+  /** Enlace de un solo uso que crea /equipo: quien lo abre queda marcado como cuenta del equipo. */
+  async function joinTeam(chatId, user, code) {
+    const c = await kvJson('equipo_codigo');
+    if (!fresh(c, 3600_000) || c.code !== code) return reply(chatId, 'Ese enlace ya no vale. Pide otro con /equipo desde la cuenta de administrador.');
+    await db.kvSet('equipo_codigo', 'null');
+    await setMarked([...(await marked()), user.id]);
+    return reply(chatId, '✅ Esta cuenta es del equipo: ya no cuenta en /stats.');
+  }
+
   async function cmdAdmin(cmd, chatId, arg, now) {
+    if (cmd === 'equipo') {
+      const out = arg.match(/^quitar\s+(\d+)$/i);
+      if (out) {
+        await setMarked((await marked()).filter((id) => id !== Number(out[1])));
+        return reply(chatId, 'Hecho: esa cuenta vuelve a contar en /stats.');
+      }
+      const code = crypto.randomUUID().replaceAll('-', '').slice(0, 16);
+      await db.kvSet('equipo_codigo', JSON.stringify({ code, at: now }));
+      const ids = await marked();
+      return reply(chatId, [`👥 <b>Cuentas del equipo: ${(await team()).length}</b>`, ...ids.map((id) => `• <code>${id}</code> (para quitarla: /equipo quitar ${id})`), '',
+        'Para añadir otra, abre este enlace <b>con esa cuenta</b> y pulsa Iniciar. Vale una vez y caduca en una hora:', `https://t.me/ZblindBot?start=equipo_${code}`].join('\n'));
+    }
     if (cmd === 'stats') {
       // Sin las cuentas del equipo. La lección 1 se envía sola al entrar: abrirla no cuenta como empezar
-      const s = await db.stats(now, LESSONS.length, cfg.teamIds);
-      const src = (await db.sources(LESSONS.length, cfg.teamIds)).map((r) => `• ${R.esc(r.source)}: ${r.n} · pasaron de la 1: ${r.second} · acabaron: ${r.finished}`).join('\n');
-      return reply(chatId, `📊 <b>Sin el equipo</b> (${cfg.teamIds.length} cuentas fuera)\nAbrieron el bot ${s.users} (+${s.week} en 7 días) · activas en 7 días ${s.active} · bloqueados ${s.blocked}\nCurso: pasaron de la lección 1 ${s.second} · acabaron ${s.finished}\nVolvieron otro día ${s.back} · alertas activas ${s.alerts} · cola ${s.outbox}\n\n<b>Por origen</b>\n${src || '—'}`);
+      const ids = await team();
+      const s = await db.stats(now, LESSONS.length, ids);
+      const src = (await db.sources(LESSONS.length, ids)).map((r) => `• ${R.esc(r.source)}: ${r.n} · pasaron de la 1: ${r.second} · acabaron: ${r.finished}`).join('\n');
+      return reply(chatId, `📊 <b>Sin el equipo</b> (cuentas fuera: ${ids.length})\nAbrieron el bot ${s.users} (+${s.week} en 7 días) · activas en 7 días ${s.active} · bloqueados ${s.blocked}\nCurso: pasaron de la lección 1 ${s.second} · acabaron ${s.finished}\nVolvieron otro día ${s.back} · alertas activas ${s.alerts} · cola ${s.outbox}\n\n<b>Por origen</b>\n${src || '—'}`);
     }
     if (cmd === 'responder') {
       const m = arg.match(/^(\d+)\s+([\s\S]+)$/);
@@ -611,6 +638,7 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
     await db.clearModes(user.id);
     switch (cmd) {
       case 'start':
+        if (/^equipo_/.test(arg)) return joinTeam(chatId, user, arg.slice(7));
         if (/^[A-Za-z0-9_-]{1,64}$/.test(arg)) await db.setSource(user.id, arg.toLowerCase());
         // Saludo antes de las instrucciones: quien llega del pódcast o invitado por un amigo lo ve lo primero
         if (!user.seen && /^podcast$/i.test(arg)) await reply(chatId, T.podcastHello);
@@ -643,6 +671,7 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
       case 'borrar_mis_datos':
         if (arg.trim().toLowerCase() !== 'confirmar') return reply(chatId, T.deleteAsk);
         await db.deleteUserData(user.id);
+        if ((await marked()).includes(user.id)) await setMarked((await marked()).filter((id) => id !== user.id));
         return reply(chatId, T.deleted);
     }
     if (cfg.adminIds.includes(user.id)) {

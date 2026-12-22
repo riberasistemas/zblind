@@ -77,8 +77,8 @@ npx wrangler d1 migrations apply zash-bot --remote
 npx wrangler secret put BOT_TOKEN               # token de @BotFather
 npx wrangler secret put WEBHOOK_SECRET          # una cadena aleatoria
 npx wrangler secret put ADMIN_IDS               # tu ID de Telegram (opiniones y /stats)
-npx wrangler secret put EQUIPO_IDS              # opcional: otras cuentas del equipo que no cuentan en /stats
 npx wrangler secret put RELOJ_SECRET            # si usas un Worker reloj que llame a /tick
+# Otras cuentas tuyas: escribe /equipo al bot desde la de administrador y no contarán en /stats
 npx wrangler deploy
 curl "https://TU-WORKER.workers.dev/setup?secret=WEBHOOK_SECRET"
 ```

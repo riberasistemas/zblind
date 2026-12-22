@@ -154,7 +154,7 @@ test('/stats deja fuera al equipo y separa por origen', async () => {
   await s.tap('l:1');
   await s.msg('/start giveth', 6);
   await s.msg('/stats', 999);
-  assert.match(s.last(999), /2 cuentas fuera[\s\S]*Abrieron el bot 2 [\s\S]*pasaron de la lección 1 1[\s\S]*giveth: 2 · pasaron de la 1: 1/);
+  assert.match(s.last(999), /cuentas fuera: 2[\s\S]*Abrieron el bot 2 [\s\S]*pasaron de la lección 1 1[\s\S]*giveth: 2 · pasaron de la 1: 1/);
 });
 
 test('la IA tiene un tope diario entre todos', async () => {
@@ -174,4 +174,31 @@ test('si se cae la red al enviar, el aviso se queda en la cola', async () => {
   assert.equal((await s.db.peekOutbox(5)).length, 1);
   await drainOutbox({ call: async () => { throw Object.assign(new Error('mal'), { code: 400 }); } }, s.db, 5, 1e6);
   assert.equal((await s.db.peekOutbox(5)).length, 0);
+});
+
+test('/equipo: enlace de un solo uso para marcar una cuenta propia; solo lo crea un administrador', async () => {
+  const s = setup();
+  await s.msg('/start');
+  await s.msg('/start', 6);
+  await s.msg('/equipo'); // no es administrador: no recibe enlace
+  assert.ok(!s.sent.some((m) => /start=equipo_/.test(m.text)));
+  await s.msg('/equipo', 999);
+  const code = s.last(999).match(/start=(equipo_[0-9a-f]{16})/)[1];
+  await s.msg('/start equipo_malo', 6);
+  assert.match(s.last(6), /ya no vale/);
+  await s.msg(`/start ${code}`);
+  assert.match(s.last(), /es del equipo/);
+  await s.msg(`/start ${code}`, 6);
+  assert.match(s.last(6), /ya no vale/);
+  await s.msg('/stats', 999);
+  assert.match(s.last(999), /cuentas fuera: 2[\s\S]*Abrieron el bot 1 /);
+  assert.equal((await s.db.getUser(5)).source, null);
+  await s.msg('/equipo quitar 5', 999);
+  await s.msg('/stats', 999);
+  assert.match(s.last(999), /cuentas fuera: 1[\s\S]*Abrieron el bot 2 /);
+  await s.msg('/equipo', 999);
+  const old = s.last(999).match(/start=(equipo_[0-9a-f]{16})/)[1];
+  s.at(T0 + 2 * 3600_000);
+  await s.msg(`/start ${old}`, 6);
+  assert.match(s.last(6), /ya no vale/);
 });
