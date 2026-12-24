@@ -1,7 +1,7 @@
 // Todo lo que dice Zblind. Claro, cercano y sin prometer nada: informa y enseña, no aconseja.
 
 import { currentLocale } from './region.js';
-import { LESSONS, PRIVACY_GUIDE } from './lessons.js';
+import { LESSONS, PRIVACY_GUIDE, SAPLING_PAUSA } from './lessons.js';
 
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 export const DISCLAIMER = 'Información y formación, no consejo de inversión.';
@@ -157,7 +157,7 @@ export const TIPS = [
   'Si recibes ZEC de un exchange en una dirección <code>t</code>, blíndalos en cuanto lleguen.',
   'Nadie regala criptomonedas. Si te prometen duplicar tu dinero, es una estafa.',
   'Zcash, como Bitcoin, tendrá como máximo 21 millones de monedas.',
-  '¿Tienes ZEC en Orchard o en Sapling? Actualiza tu cartera y pásalos a Ironwood, el nuevo fondo blindado.',
+  '¿Tienes ZEC en Orchard o en Sapling? Actualiza tu cartera y pásalos a Ironwood, el nuevo fondo blindado. Sobre Sapling: ' + SAPLING_PAUSA[0].toLowerCase() + SAPLING_PAUSA.slice(1),
   'Si alguien te pide enviar tus ZEC a «una dirección segura frente a los ordenadores cuánticos», es un timo. La protección de NU8 se hace desde tu cartera, a una dirección tuya.',
   'Los memos cifrados de Zcash te dejan añadir un mensaje que solo lee quien recibe.',
   'Descarga las carteras siempre de la tienda oficial o de su web: hay copias falsas.',

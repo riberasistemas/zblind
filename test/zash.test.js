@@ -375,6 +375,8 @@ test('lección extra de ordenadores cuánticos: comando, texto libre, índice y 
   await s.msg(11, '/cuantica');
   assert.match(s.last(11), /ordenadores cuánticos[\s\S]*NU8[\s\S]*Bonsai[\s\S]*voluntario[\s\S]*transparentes[\s\S]*Sapling[\s\S]*Epoch[\s\S]*Ironwood[\s\S]*migración cuántica[\s\S]*motivo de alarma/);
   assert.doesNotMatch(s.last(11), /aún no están cerradas/);
+  assert.match(s.last(11), /propuesta[\s\S]*12 de enero de 2027[\s\S]*no se pierden/);
+  assert.ok(s.last(11).length < 4096, 'cabe en un mensaje de Telegram');
   assert.equal(quickIntent('qué es bonsai').intent, 'quantum');
   assert.equal(quickIntent('qué hago con la NU8').intent, 'quantum');
   assert.match(s.last(11), /free2z\.cash\/zcashesp\/la-transicion-de-zcash/);

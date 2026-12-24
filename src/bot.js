@@ -1,7 +1,7 @@
 // Conversación de Zblind: botones, texto libre (reglas + IA), curso, alertas, ajustes y opinión. Sin pagos.
 
 import { ASSETS, COUNTRIES, countryById, countryOf } from './config.js';
-import { LESSONS, LESSON_DOLARES, LESSON_CUANTICA } from './lessons.js';
+import { LESSONS, LESSON_DOLARES, LESSON_CUANTICA, SAPLING_PAUSA } from './lessons.js';
 import * as R from './render.js';
 import { T } from './render.js';
 import { madrid } from './time.js';
@@ -323,7 +323,7 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
     });
   }
 
-  const SAPLING_NO = 'Esa dirección es <b>Sapling</b> (empieza por <code>zs1</code>). Desde NU8 (diciembre de 2026) Sapling <b>ya no admite fondos nuevos</b>, así que un pago a ella no saldría. Actualiza tu cartera y pégame tu dirección <b>unificada</b> (empieza por <code>u1</code>), en «Recibir».';
+  const SAPLING_NO = 'Esa dirección es <b>Sapling</b> (empieza por <code>zs1</code>). Desde NU8 (diciembre de 2026) Sapling <b>ya no admite fondos nuevos</b>, así que un pago a ella no saldría. Actualiza tu cartera y pégame tu dirección <b>unificada</b> (empieza por <code>u1</code>), en «Recibir». Y si te quedan ZEC en Sapling, pásalos a Ironwood. ' + SAPLING_PAUSA;
 
   async function toAddress(chatId, user, s) {
     const saved = await kvJson(dirKey(user.id));

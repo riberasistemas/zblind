@@ -155,6 +155,10 @@ export const LESSON_DOLARES = {
   ],
 };
 
+/** Propuesta de pausar las retiradas de Sapling (foro de Zcash, t/60414, 22/12/2026; votación del 23/12 al 5/1).
+ *  Revisar el 5/1 (resultado) y el 12/1/2027 (fecha propuesta): el texto solo se cambia aquí y en FACTS. */
+export const SAPLING_PAUSA = 'Hay una <b>propuesta</b> para pausar las salidas de Sapling desde el <b>12 de enero de 2027</b>, así que conviene moverlos antes.';
+
 /** Lección extra: Zcash y los ordenadores cuánticos. Fuentes: Zcash Foundation, «NU8 is live» (17/12/2026), y
  *  «La transición de Zcash hacia la seguridad postcuántica» (Zcash en Español). Sin fechas que no estén cerradas. */
 export const QUANTUM_URL = 'https://free2z.cash/zcashesp/la-transicion-de-zcash-hacia-la-seguridad-postcuantica';
@@ -170,6 +174,12 @@ export const LESSON_CUANTICA = {
     '• Esas direcciones son <b>transparentes</b>: los importes y los envíos se ven. Lo privado sigue siendo lo blindado, y NU8 no cambia los pagos blindados.',
     '• <b>Sapling</b> (direcciones que empiezan por <code>zs1</code>) ya no admite fondos nuevos. Si tienes ZEC ahí, pásalos a Ironwood, mejor en varias veces que todo de golpe: así se revela menos.',
     '',
+    '<b>⏰ Si tienes ZEC en Sapling, no lo dejes</b>',
+    `• ${SAPLING_PAUSA} La firman varios equipos de Zcash, entre ellos Zcash Foundation y ZODL, y se vota hasta el 5 de enero.`,
+    '• Es por precaución. Si se aprueba y no llegas a tiempo, tus ZEC no se pierden: quedan parados hasta que se active la recuperación cuántica, prevista en una actualización posterior.',
+    '• Si tu clave salió de zcashd o no tienes la frase de recuperación, muévelos ya: puede que esa recuperación no te cubra.',
+    '• Mira también en carteras y copias antiguas, por si te queda algo ahí.',
+    '',
     '<b>Lo que viene</b> (sin fechas cerradas)',
     '• Un fondo blindado postcuántico, para proteger a la vez la seguridad y la privacidad. Shielded Labs investiga uno en <b>Epoch</b>.',
     '• <b>Ironwood</b> (activo desde julio de 2026) ya incluye la «recuperabilidad cuántica»: está pensado para que los fondos se puedan pasar a ese sistema futuro.',
@@ -180,7 +190,7 @@ export const LESSON_CUANTICA = {
     '<b>Qué tienes que hacer hoy</b>',
     '• No hay motivo de alarma: no se conoce ningún ataque activo contra Zcash relacionado con esto.',
     '• Mantén tu cartera al día y sigue sus avisos oficiales.',
-    '• Si tienes ZEC en Orchard o en Sapling, pásalos a Ironwood.',
+    '• Si tienes ZEC en Orchard o en Sapling, pásalos a Ironwood. Lo de Sapling, antes del 12 de enero.',
     '• Usa direcciones blindadas y comparte la tuya solo con quien necesite enviarte ZEC.',
     '',
     `Más en el blog de Zcash en Español: <a href="${QUANTUM_URL}">la transición de Zcash hacia la seguridad postcuántica</a>.`,
@@ -196,7 +206,7 @@ export const PRIVACY_GUIDE = [
   '4️⃣ Paga de blindada a blindada: así no se ve quién, a quién ni cuánto.',
   '5️⃣ No muevas siempre la misma cantidad justo después de recibirla: deja pasar tiempo y cambia los importes.',
   '6️⃣ Tu frase de recuperación, en papel y solo para ti.',
-  '7️⃣ ¿Tienes ZEC en Orchard o en Sapling? <b>Actualiza tu cartera y pásalos a Ironwood</b>, el fondo blindado nuevo (desde julio de 2026). Sapling ya no admite fondos nuevos desde NU8.',
+  '7️⃣ ¿Tienes ZEC en Orchard o en Sapling? <b>Actualiza tu cartera y pásalos a Ironwood</b>, el fondo blindado nuevo (desde julio de 2026). Sapling ya no admite fondos nuevos desde NU8. ' + SAPLING_PAUSA,
   '8️⃣ ¿Necesitas justificar tus movimientos? Usa una <b>clave de visualización</b>: enseña sin dar acceso a tu dinero.',
   '',
   '<i>La privacidad es un derecho. Úsala con responsabilidad y cumpliendo la ley de tu país.</i>',
@@ -209,5 +219,5 @@ Memo cifrado de hasta 512 bytes en pagos blindados. Claves de visualización (vi
 Carteras de autocustodia con soporte blindado: lista oficial en z.cash/ecosystem (por ejemplo Zodl, antes llamada Zashi, web zodl.com; Zingo!, Edge, Unstoppable, Vizor, Keystone). Estafas habituales: falsos soportes que escriben por privado, webs y apps que imitan carteras, «airdrops» y promesas de devolver el doble; nadie legítimo pide la frase de recuperación. En español, la comunidad Zcash en Español publica artículos en zcashesp.com, vídeos en YouTube (Zcash en Español y Zcast) y tiene el canal de Telegram @zcashesp y el grupo @zcashespchat. Zblind tiene un botón «🔎 ¿Es esto una copia?» para comprobar enlaces, cuentas y mensajes. Frase de recuperación: nunca compartirla.
 Ironwood (NU6.3): nuevo fondo blindado activado el 28 de julio de 2026 (bloque 3.428.143) tras encontrarse en mayo de 2026 un fallo en el circuito de Orchard; reutiliza las acciones de Orchard y Halo 2 con su propio árbol y contabilidad, y permite verificar mejor el total de ZEC. Orchard queda restringido: los fondos pueden salir (turnstile) y se recomienda migrarlos a Ironwood con una cartera actualizada; la migración no es automática.
 Dólares digitales (stablecoins como USDT o USDC): los emite una empresa, valen cerca de un dólar, la emisora puede congelar fichas y suelen moverse por redes públicas; ZEC no es estable (su precio varía) y nadie puede congelarlo en una cartera propia. Compra entre particulares (P2P): no liberar nada hasta ver el dinero en la cuenta (las capturas se falsifican), el pagador debe ser la contraparte (pagos de terceros pueden ser dinero robado), no salir de la plataforma, desconfiar de precios demasiado buenos y de las prisas. Zblind tiene una lección extra sobre esto (/dolares).\nParte de la emisión financia el desarrollo y ayudas a la comunidad (Zcash Community Grants).
-Ordenadores cuánticos (fuentes: Zcash Foundation, ZODL y Shielded Labs, diciembre de 2026): NU8 ya está activo en la red principal (bloque 3.685.000, diciembre de 2026). Añade un tipo nuevo de dirección transparente protegida con Bonsai, firmas basadas en funciones hash que resisten a los ordenadores cuánticos. Es voluntario: las direcciones de siempre siguen funcionando y la protección se aplica al mover los ZEC a una dirección nueva; hace falta una cartera que lo admita y llegará cartera por cartera. Esas direcciones son transparentes (importes y envíos públicos); lo privado sigue siendo lo blindado. Desde NU8 el fondo Sapling (direcciones zs) no admite fondos nuevos; lo que hay puede salir y conviene pasarlo a Ironwood poco a poco. Ironwood incluye «recuperabilidad cuántica». Lo siguiente, sin fechas: un fondo blindado postcuántico (ZIP 280; Shielded Labs investiga Epoch). No se conoce ninguna explotación activa. Timo habitual: mensajes que piden enviar los ZEC a «una dirección segura frente a los cuánticos»; es estafa, la migración se hace desde la propia cartera a una dirección propia. Zblind tiene una lección extra (/cuantica).
+Ordenadores cuánticos (fuentes: Zcash Foundation, ZODL y Shielded Labs, diciembre de 2026): NU8 ya está activo en la red principal (bloque 3.685.000, diciembre de 2026). Añade un tipo nuevo de dirección transparente protegida con Bonsai, firmas basadas en funciones hash que resisten a los ordenadores cuánticos. Es voluntario: las direcciones de siempre siguen funcionando y la protección se aplica al mover los ZEC a una dirección nueva; hace falta una cartera que lo admita y llegará cartera por cartera. Esas direcciones son transparentes (importes y envíos públicos); lo privado sigue siendo lo blindado. Desde NU8 el fondo Sapling (direcciones zs) no admite fondos nuevos; lo que hay puede salir y conviene pasarlo a Ironwood. El 22 de diciembre de 2026 varios equipos (Zcash Foundation, ZODL, Shielded Labs y otros) propusieron pausar temporalmente las salidas de Sapling desde el 12 de enero de 2027, por precaución, hasta que se active la recuperación cuántica; es una propuesta y se vota del 23 de diciembre al 5 de enero. Conviene mover los ZEC de Sapling antes de esa fecha. Quien no llegue no los pierde: quedan parados hasta la reapertura, salvo dudas con claves exportadas de zcashd o sin frase de recuperación, que deben moverse antes. Orchard e Ironwood no cambian. Nadie puede mover o desbloquear fondos por ti: quien lo ofrezca es un estafador. Ironwood incluye «recuperabilidad cuántica». Lo siguiente, sin fechas: un fondo blindado postcuántico (ZIP 280; Shielded Labs investiga Epoch). No se conoce ninguna explotación activa. Timo habitual: mensajes que piden enviar los ZEC a «una dirección segura frente a los cuánticos»; es estafa, la migración se hace desde la propia cartera a una dirección propia. Zblind tiene una lección extra (/cuantica).
 UE: el reglamento contra el blanqueo (AMLR) prevé que desde julio de 2027 los proveedores de criptoactivos no gestionen criptomonedas con anonimato reforzado; la tenencia en carteras propias no se prohíbe.`;
