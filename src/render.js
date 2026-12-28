@@ -238,6 +238,6 @@ export const T = {
     '3. Fuentes: Coinbase (precios), Maya Protocol (precio descentralizado) y el explorador de Nighthawk (datos de la red Zcash). Pueden fallar o retrasarse.',
     '4. Guardamos tu ID de Telegram, tu nombre de usuario, tu país, tus alertas y, solo si pides que la recuerde, tu dirección de cobro. También tu nombre de Telegram, por dónde llegaste al bot, por qué lección vas, cuántas preguntas haces al día (no su texto), el último día que lo usaste y las opiniones que nos mandas con «💬 Tu opinión», que lee una persona del equipo. Los códigos QR de cobro se hacen en nuestro servidor, sin servicios externos. No se vende ni se comparte. Para responder a tus preguntas usamos la inteligencia artificial de Cloudflare, que no guarda tus mensajes. /borrar_mis_datos borra todo eso de nuestra base de datos.',
     '5. Zcash es una marca de sus titulares; Zblind es un proyecto independiente de la comunidad.',
-    '6. Responsable: Augusto Martín (riberasistemas) · hola@riberasistemas.com',
+    '6. Responsable: riberasistemas (riberasistemas.com) · hola@riberasistemas.com',
   ].join('\n'),
 };
