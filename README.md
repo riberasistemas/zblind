@@ -8,7 +8,7 @@
 
 ## Por qué existe
 
-Quien oye hablar de Zcash en Telegram se encuentra con carteras falsas, «soportes» que piden la frase de recuperación y guías en inglés. Zblind resuelve ese primer paso sin salir del chat:
+Quien oye hablar de Zcash en Telegram se encuentra con carteras falsas y «soportes» que piden la frase de recuperación. Zblind resuelve ese primer paso sin salir del chat:
 
 - **Un curso con principio y final:** 10 lecciones de un minuto, al día con NU8 e Ironwood.
 - **Un comprobador de copias con reglas fijas, sin IA:** pegas un enlace, una cuenta o un mensaje y te dice si huele a estafa.
@@ -87,7 +87,7 @@ Para el minuto a minuto, añade un Cron Trigger (`* * * * *`) en `wrangler.toml`
 
 ## Privacidad
 
-Guarda el ID y el nombre de Telegram, el país, las alertas, por dónde llegaste, el avance en el curso, cuántas preguntas haces al día (no su texto), el último día de uso, las opiniones que mandas y, solo si lo pides, tu dirección de cobro. No vende ni comparte datos. Las preguntas se procesan con Workers AI y Zblind no las guarda. `/borrar_mis_datos` lo borra todo de la base de datos.
+Guarda el ID, el nombre y el nombre de usuario de Telegram, el país, las alertas, por dónde llegaste, el avance en el curso, cuántas preguntas haces al día (no su texto), el último día de uso, las opiniones que mandas y, solo si lo pides, tu dirección de cobro. No vende ni comparte datos. Las preguntas se procesan con Workers AI y Zblind no las guarda. `/borrar_mis_datos` lo borra todo de la base de datos.
 
 ## English
 
