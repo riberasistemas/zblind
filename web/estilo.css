@@ -149,6 +149,7 @@ label+input,label+select,label+textarea{margin-top:-10px}
 .tique p:last-child{margin-bottom:0}
 .cifra{font:700 clamp(38px,6vw,64px)/1.05 var(--m);letter-spacing:-.04em;color:var(--n);overflow-wrap:anywhere}
 .tique .cifra{font-size:clamp(30px,4vw,46px)}
+.uno{margin-top:26px;padding-top:18px;border-top:1px solid var(--k)}.uno summary{cursor:pointer;font-weight:700}.uno[open] summary{margin-bottom:14px}
 .qr{display:block;width:min(300px,100%);image-rendering:pixelated;margin-bottom:18px}
 .precio .cifra{font-size:clamp(46px,11vw,128px);margin-bottom:14px}
 .tapada{height:120px;margin-block:34px 14px;background:var(--c) url(ondas.svg) 0 0/auto 100%}

@@ -65,6 +65,12 @@ export const shortAddr = (a) => (a.length > 20 ? `${a.slice(0, 8)}…${a.slice(-
 /** Cantidad en ZEC para la URI: como mucho 8 decimales, sin ceros sobrantes. */
 export const zecAmount = (x) => (Math.round(x * 1e8) / 1e8).toFixed(8).replace(/\.?0+$/, '');
 
+/** El 1 % de un cobro, para quien quiera dejárselo a Zblind. Por debajo de 0,0001 ZEC no compensa la comisión de la red: null. */
+export function unoPorCiento(zec) {
+  const x = Number(zecAmount((zec || 0) / 100));
+  return x >= 0.0001 ? x : null;
+}
+
 const b64url = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 /** URI de pago ZIP-321. El concepto va como mensaje y, si la dirección es blindada, también como memo cifrado. */

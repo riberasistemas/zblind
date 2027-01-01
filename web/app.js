@@ -3,7 +3,7 @@
 
 import { analyze } from './src/copias.js';
 import { hasSecret } from './src/semilla.js';
-import { addressKind, isShielded, paymentUri, zecAmount, shortAddr } from './src/cobro.js';
+import { addressKind, isShielded, paymentUri, unoPorCiento, zecAmount, shortAddr } from './src/cobro.js';
 import { qrPng } from './src/qr.js';
 import { fetchRates } from './src/market.js';
 import { COUNTRIES } from './src/config.js';
@@ -113,6 +113,32 @@ const MAL = {
 // En ZEC, una sola coma o punto siempre es decimal: «0,125» son 0,125 ZEC, no 125
 const cantidad = (s, unidad) => (unidad === 'ZEC' && /^\d*[.,]\d+$/.test(s) ? Number(s.replace(',', '.')) : parseNumber(s));
 let urlQr = null;
+let urlUno = null;
+// El 1 % voluntario: otro pago, con su propio código, que no cambia el cobro. El código solo se hace si se abre.
+function ofreceUno(zec) {
+  const address = $('cobrar').dataset.apoyo;
+  const uno = unoPorCiento(zec);
+  if (!address) return;
+  const caja = document.createElement('details');
+  caja.className = 'uno';
+  caja.innerHTML = `<summary>${uno ? '¿Dejas el 1 % a Zblind?' : '¿Dejas algo a Zblind?'}</summary>
+    <p>Es voluntario y va aparte: tu cobro no cambia. Cuando te hayan pagado, escanea este código con tu cartera${uno ? ` y dejas <b>${Number(zecAmount(uno)).toLocaleString('es-ES', { maximumFractionDigits: 8 })} ZEC</b>` : ' y pon lo que quieras'}. La comisión de la red va aparte.</p>
+    <img class="qr" alt="Código QR para dejar una aportación voluntaria a Zblind">
+    <p class="botones"><button type="button" class="claro">Copiar el enlace de aportación</button></p>
+    <p class="nota">Para: <code>${esc(shortAddr(address))}</code>. Es un donativo: no da derecho a nada a cambio y no se puede devolver.</p>`;
+  const uri = addressKind(address).then((kind) => paymentUri({ address, kind, zec: uno, concept: 'Apoyo a Zblind' }));
+  caja.addEventListener('toggle', async () => {
+    const img = caja.querySelector('img');
+    if (!caja.open || img.src) return;
+    const png = await qrPng(await uri);
+    if (urlUno) URL.revokeObjectURL(urlUno);
+    img.src = urlUno = URL.createObjectURL(new Blob([png], { type: 'image/png' }));
+  });
+  caja.querySelector('button').onclick = async (ev) => {
+    try { await navigator.clipboard.writeText(await uri); ev.target.textContent = 'Copiado'; } catch { ev.target.textContent = 'No se ha podido copiar'; }
+  };
+  $('salida').append(caja);
+}
 if ($('cobrar')) {
   opciones($('unidad'), [['ZEC', 'ZEC'], ...monedas]);
   // Vista previa. Al tocar un dato se retira el código anterior, para que nadie enseñe uno que ya no cuadra
@@ -164,6 +190,7 @@ if ($('cobrar')) {
       ${isShielded(kind) ? '' : '<p><b>Ojo:</b> con una dirección transparente, el importe y la dirección se ven en público. Si puedes, usa una unificada (<code>u1</code>).</p>'}
       <p>Quien te paga lo escanea con su cartera de Zcash y le sale todo rellenado. Antes de enseñarlo, escanéalo tú y comprueba que la dirección es la tuya.</p>
       <p class="botones"><a class="boton" href="${urlQr}" download="cobro-zec.png">Guardar la imagen</a> <button type="button" class="claro" id="copiar">Copiar el enlace de pago</button></p>`);
+    ofreceUno(zec);
     $('copiar').onclick = async (ev) => {
       try { await navigator.clipboard.writeText(uri); ev.target.textContent = 'Copiado'; } catch { ev.target.textContent = 'No se ha podido copiar'; }
     };

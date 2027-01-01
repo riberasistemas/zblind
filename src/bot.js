@@ -366,6 +366,8 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
     const buttons = [[{ text: '📥 Otro cobro', callback_data: 'cb:new' }]];
     if (!s.saved) buttons.unshift([{ text: '💾 Recordar mi dirección para la próxima', callback_data: 'cb:save' }]);
     else buttons.push([{ text: '🗑 Olvidar mi dirección', callback_data: 'cb:forget' }]);
+    const uno = Z.unoPorCiento(s.zec);
+    if (canDonate) buttons.push([{ text: uno ? '💛 Dejar el 1 % a Zblind, si quieres' : '💛 Dejar algo a Zblind, si quieres', callback_data: uno ? `cb:uno-${Z.zecAmount(uno)}` : 'cb:uno' }]);
     return reply(chatId, [
       'Si te paga a distancia, reenvíale la imagen o este enlace de pago (mantén el dedo encima para copiarlo):',
       '',
@@ -412,6 +414,7 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
   async function onCobroButton(chatId, user, id) {
     const s = await getCobro(user.id);
     if (id === 'new') return startCobro(chatId, user);
+    if (/^uno(-|$)/.test(id)) return canDonate ? sendUno(chatId, Number(id.slice(4)) || null) : cmdDonate(chatId);
     if (id === 'cancel') { await endCobro(user.id); return reply(chatId, 'Vale, lo dejamos.'); }
     if (id === 'forget') { await db.kvSet(dirKey(user.id), 'null'); return reply(chatId, '🗑 Hecho: he olvidado tu dirección de cobro.'); }
     if (id === 'save' && s?.step === 'done') {
@@ -421,6 +424,29 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
     if (id === 'none' && s?.step === 'amount') return askConcept(chatId, user, { zec: null });
     if (id === 'noc' && s?.step === 'concept') return toAddress(chatId, user, { ...s, concept: '' });
     return startCobro(chatId, user); // botón de un cobro caducado: se empieza de nuevo
+  }
+
+  // El 1 % voluntario: otro pago, con su propio código. El cobro ya está hecho y no cambia.
+  async function sendUno(chatId, zec) {
+    const uri = Z.paymentUri({ address: cfg.donateAddress, kind: 'unified', zec, concept: 'Apoyo a Zblind' });
+    const caption = [
+      '💛 <b>Aportación voluntaria a Zblind</b>',
+      `Importe: ${zec ? `<b>${zec.toLocaleString('es-ES', { maximumFractionDigits: 8 })} ZEC</b>, el 1 % de tu cobro` : 'el que tú quieras'}`,
+      '',
+      'Va aparte y tu cobro no cambia. Cuando te hayan pagado, escanéalo con tu cartera. La comisión de la red va aparte.',
+      '',
+      'Es un donativo: no da derecho a nada a cambio y no se puede devolver.',
+    ].join('\n');
+    try {
+      const png = await qrPng(uri);
+      const params = { chat_id: chatId, caption, parse_mode: 'HTML' };
+      if (api.upload) await api.upload('sendPhoto', params, 'photo', png, 'apoyo-zblind.png');
+      else await api.call('sendPhoto', { ...params, photo: '(png)' });
+    } catch (e) {
+      console.error('[qr]', e.message);
+      await reply(chatId, caption);
+    }
+    return reply(chatId, `O copia este enlace (mantén el dedo encima):\n\n<code>${R.esc(uri)}</code>`);
   }
 
   // --- /donar: privado por defecto; si hay clave de visualización publicada, cuentas a la vista ---

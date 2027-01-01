@@ -5,7 +5,7 @@ import { createDb } from '../src/db.js';
 import { d1Shim } from '../scripts/d1-shim.js';
 import { createBot } from '../src/bot.js';
 import { loadConfig } from '../src/config.js';
-import { addressKind, paymentUri, zecAmount } from '../src/cobro.js';
+import { addressKind, paymentUri, unoPorCiento, zecAmount } from '../src/cobro.js';
 import { qrMatrix, qrPng } from '../src/qr.js';
 import { quickIntent } from '../src/nlu.js';
 
@@ -65,7 +65,7 @@ test('reglas: «quiero cobrar» y «código qr» abren el cobro', () => {
   assert.equal(quickIntent('hazme un código QR').intent, 'cobrar');
 });
 
-function setup() {
+function setup(extra = {}) {
   const db = createDb(d1Shim());
   const sent = [], photos = [];
   const api = {
@@ -73,7 +73,7 @@ function setup() {
     async upload(method, params, field, bytes) { photos.push({ method, params, bytes }); return {}; },
   };
   const data = { fetchRates: async () => ({ USD: 40, EUR: 36, MXN: 740, BTC: 0.0005 }) };
-  const bot = createBot({ api, db, cfg: { ...loadConfig({}), adminIds: [] }, data, clock: () => Date.UTC(2026, 10, 18, 10) });
+  const bot = createBot({ api, db, cfg: { ...loadConfig(extra), adminIds: [] }, data, clock: () => Date.UTC(2026, 10, 18, 10) });
   const msg = (text) => bot.handleUpdate({ message: { from: { id: 7, first_name: 'Ana' }, chat: { id: 7, type: 'private' }, text } });
   const tap = (d) => bot.handleUpdate({ callback_query: { id: 'c', from: { id: 7 }, data: d } });
   return { db, sent, photos, msg, tap, last: () => sent.at(-1).text };
@@ -165,4 +165,39 @@ test('comprobador de copias: el repositorio de Zblind es oficial con el usuario 
   const C = await import('../src/copias.js');
   assert.match(C.report('https://github.com/riberasistemas/zblind'), /código público de Zblind/);
   assert.match(C.report('github.com/5wt6fw45nt-design/zblind'), /código público de Zblind/);
+});
+
+test('1 % voluntario: se calcula bien y no se pide cuando no compensa', () => {
+  assert.equal(unoPorCiento(0.5), 0.005);
+  assert.equal(unoPorCiento(0.123456789), 0.00123457);
+  assert.equal(unoPorCiento(0.01), 0.0001);
+  for (const x of [0.005, 0, null, undefined]) assert.equal(unoPorCiento(x), null);
+});
+
+test('1 % voluntario en el bot: va en otro código, el cobro no cambia y sin dirección de apoyo no aparece', async () => {
+  const APOYO = bech('u', 180, 0x2bc830a3);
+  const s = setup({ DONAR_DIRECCION: APOYO });
+  await s.msg('/start');
+  await s.tap('tz:es');
+  await s.db.kvSet('cobro_dir:7', JSON.stringify({ address: UA, kind: 'unified' }));
+  await s.msg('/cobrar 0,5');
+  assert.match(s.last(), new RegExp(`zcash:${UA}\\?amount=0\\.5<`));
+  assert.ok(!s.last().includes(APOYO));
+  const boton = s.sent.at(-1).reply_markup.inline_keyboard.flat().find((b) => b.callback_data.startsWith('cb:uno'));
+  assert.equal(boton.callback_data, 'cb:uno-0.005');
+  assert.ok(Buffer.byteLength('cb:uno-210000.00000001') <= 64); // tope de Telegram
+  assert.equal(s.photos.length, 1); // no se manda nada sin pulsar
+  await s.tap(boton.callback_data);
+  assert.match(s.photos[1].params.caption, /0,005 ZEC[\s\S]*el 1 % de tu cobro[\s\S]*donativo/);
+  assert.match(s.last(), new RegExp(`zcash:${APOYO}\\?amount=0\\.005&amp;`));
+  await s.tap('cb:uno');
+  assert.match(s.photos[2].params.caption, /el que tú quieras/);
+  assert.doesNotMatch(s.last(), /amount=/);
+
+  const sin = setup();
+  await sin.msg('/start');
+  await sin.tap('tz:es');
+  await sin.db.kvSet('cobro_dir:7', JSON.stringify({ address: UA, kind: 'unified' }));
+  await sin.msg('/cobrar 0,5');
+  assert.ok(!JSON.stringify(sin.sent.at(-1).reply_markup).includes('cb:uno'));
 });
