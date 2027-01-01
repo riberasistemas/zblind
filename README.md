@@ -1,6 +1,6 @@
 # Zblind 🛡️ Zcash en español
 
-[![pruebas](https://github.com/riberasistemas/zblind/actions/workflows/pruebas.yml/badge.svg)](https://github.com/riberasistemas/zblind/actions/workflows/pruebas.yml) [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green)](LICENSE)
+[![pruebas](https://github.com/riberasistemas/zblind/actions/workflows/pruebas.yml/badge.svg)](https://github.com/riberasistemas/zblind/actions/workflows/pruebas.yml) [![Licencia BSD](https://img.shields.io/badge/licencia-BSD--3--Clause-green)](LICENSE)
 
 **Zblind** es una web y un bot de Telegram, gratuitos y de código abierto, que enseñan **Zcash desde cero** a hispanohablantes y les ayudan a no caer en copias falsas. Sin Premium, sin publicidad y sin consejos de inversión.
 
@@ -91,7 +91,7 @@ Guarda el ID, el nombre y el nombre de usuario de Telegram, el país, las alerta
 
 ## English
 
-**Zblind** is a free, open source (MIT) Telegram bot that teaches **Zcash from scratch in Spanish** and helps newcomers avoid fake wallets and support scams. No ads, no paid tier, no investment advice.
+**Zblind** is a free, open source (BSD 3-Clause) Telegram bot that teaches **Zcash from scratch in Spanish** and helps newcomers avoid fake wallets and support scams. No ads, no paid tier, no investment advice.
 
 - **A short course:** ten one-minute lessons plus extras, up to date with Ironwood and NU8.
 - **A fake checker with fixed rules, no AI:** paste a link, an account or a message and it compares it with the official z.cash ecosystem list.
@@ -102,4 +102,4 @@ It launched in October 2026 and is still small. Donations pay for time, not serv
 
 ## Licencia
 
-[MIT](LICENSE) · Un proyecto de riberasistemas. Zcash es una marca de sus titulares; Zblind es un proyecto independiente de la comunidad.
+[BSD de 3 cláusulas](LICENSE). El generador de códigos QR (`src/qr.js`) conserva el aviso MIT de Project Nayuki, y la letra JetBrains Mono, su licencia OFL · Un proyecto de riberasistemas. Zcash es una marca de sus titulares; Zblind es un proyecto independiente de la comunidad.

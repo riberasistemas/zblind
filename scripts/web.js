@@ -193,7 +193,7 @@ ${c.html}</div>
     cuerpo: `<section class="banda"><div class="texto"><h1>Qué es Zblind</h1><p>Un proyecto educativo, gratuito y de código abierto, para que cualquiera pueda entender Zcash en español empezando desde cero. Sin publicidad, sin versión de pago y sin recomendarte qué comprar.</p>
 <h2>Tus datos</h2><ul><li>No hay cuentas, publicidad, cookies ni contadores de visitas.</li><li>Tu avance en el curso y tu país se guardan solo en tu navegador. Si borras los datos del sitio, desaparecen.</li><li>Lo que pegas en el comprobador y los datos de tus cobros no salen de tu aparato.</li><li>El precio se pide a Coinbase, solo cuando lo pides tú. Coinbase puede ver tu dirección de internet.</li><li>Como en cualquier web, el servidor que la aloja ve tu dirección de internet al entregarte la página.</li></ul>
 <h2>También en Telegram</h2><p>El bot <a href="https://t.me/ZblindBot">@ZblindBot</a> tiene el mismo curso y añade alertas de precio, un resumen diario y preguntas libres. La web funciona aunque Telegram no lo haga.</p>
-<h2>Ayudar</h2><p>El código tiene licencia MIT: puedes copiarlo, mejorarlo o montar tu propia versión. Si ves un error, <a href="https://github.com/riberasistemas/zblind/issues">cuéntanoslo en GitHub</a>.</p></div></section>` });
+<h2>Ayudar</h2><p>El código tiene licencia BSD: puedes copiarlo, mejorarlo o montar tu propia versión. Si ves un error, <a href="https://github.com/riberasistemas/zblind/issues">cuéntanoslo en GitHub</a>.</p></div></section>` });
 
   // --- escribir ---
   rmSync(destino, { recursive: true, force: true });

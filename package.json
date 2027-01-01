@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Zash: Zcash en español, gratis y de código abierto. Bot de Telegram (Cloudflare Worker + D1).",
   "type": "module",
-  "license": "MIT",
+  "license": "BSD-3-Clause",
   "engines": { "node": ">=22.13" },
   "scripts": { "test": "node --test", "web:publicar": "npm run web && wrangler deploy --config web/wrangler.toml",
     "web": "node scripts/web.js", "deploy": "wrangler deploy", "logs": "wrangler tail" }
