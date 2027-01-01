@@ -43,7 +43,10 @@ test('web: sin frases de chat, emojis ni huecos sin rellenar', () => {
 test('web: nada se carga de otros sitios y los estilos o scripts en línea están prohibidos', () => {
   for (const r of paginas) {
     assert.match(html(r), /default-src 'none'; script-src 'self'; style-src 'self'/);
-    assert.doesNotMatch(html(r), /<script(?![^>]*src=)|\sstyle="|(?:src|<link[^>]*href)="https?:/);
+    // La dirección principal no carga nada: solo la leen los buscadores
+    const principal = `<link rel="canonical" href="${WEB}${r ? `${r.replace(/\/$/, '')}/` : ''}">`;
+    assert.ok(html(r).includes(principal), r);
+    assert.doesNotMatch(html(r).replace(principal, ''), /<script(?![^>]*src=)|\sstyle="|(?:src|<link[^>]*href)="https?:/);
   }
 });
 
@@ -68,7 +71,7 @@ test('web: las líneas de una lección pasan a listas, pasos y subtítulos', () 
 
 test('web: su propia dirección es oficial y las imitaciones no', () => {
   assert.equal(analyze(WEB).verdict, 'ok');
-  for (const t of ['https://zblind-riberasistemas.com', 'https://zblind.riberasistemas.com.premios.xyz', 'https://zblind.org']) assert.equal(analyze(t).verdict, 'red', t);
+  for (const t of ['https://zblind-riberasistemas.com', 'https://zblind.riberasistemas.com.premios.xyz', 'https://zblind.org.premios.xyz', 'https://zblind.com', 'https://zbIind.org']) assert.equal(analyze(t).verdict, 'red', t);
 });
 
 test('web: el comprobador no habla como si fuera el bot', () => {

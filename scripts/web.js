@@ -14,7 +14,7 @@ import { ONDAS, DEFS, EXTRA, LECCION, SELLO, ESLABON, pago } from './dibujos.js'
 const conf = (k) => readFileSync(join(resolve(dirname(fileURLToPath(import.meta.url)), '..'), 'wrangler.toml'), 'utf8').match(new RegExp(`^${k} = "([^"]+)"`, 'm'))[1];
 // Las mismas direcciones de apoyo que enseña el bot
 const [DONAR, ZECFUND, GIVETH] = ['DONAR_DIRECCION', 'DONAR_ZECFUND', 'DONAR_GIVETH'].map(conf);
-export const WEB = 'https://zblind.riberasistemas.com/';
+export const WEB = 'https://zblind.org/';
 const AQUI = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MODULOS = ['copias', 'semilla', 'cobro', 'qr', 'market', 'config', 'nlu', 'render', 'lessons'];
 // src/region.js usa una pieza de servidor (async_hooks); en el navegador solo hay una persona y basta con esto
@@ -77,7 +77,7 @@ function pagina({ ruta, titulo, resumen, cuerpo, activo = '', leccion = '', js =
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'self' https://api.coinbase.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta property="og:title" content="${titulo}"><meta property="og:description" content="${plano(resumen).replace(/"/g, '&quot;')}"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES">
-<meta property="og:url" content="${WEB}${ruta}"><meta property="og:image" content="${WEB}iconos/vista-previa.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><meta property="og:image:alt" content="Zblind: aprende Zcash desde cero, en español"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="${WEB}${ruta}"><meta property="og:url" content="${WEB}${ruta}"><meta property="og:image" content="${WEB}iconos/vista-previa.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><meta property="og:image:alt" content="Zblind: aprende Zcash desde cero, en español"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0c0c0e">
 <link rel="icon" href="${raiz}iconos/zblind-192.png"><link rel="apple-touch-icon" href="${raiz}iconos/zblind-192.png">
 <link rel="manifest" href="${raiz}manifest.webmanifest">

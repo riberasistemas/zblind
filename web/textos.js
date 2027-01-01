@@ -30,5 +30,5 @@ export const DE_CHAT = /preg[uú]ntame|p[eé]gamelo|cu[eé]ntamelo|bot[oó]n de 
 /** El comprobador contesta con las mismas reglas que el bot; aquí solo se quita lo que habla del chat. */
 export const limpiaAviso = (linea) => linea
   .replace(' (/nodos)', '')
-  .replace('soy yo, @ZblindBot, y mi web es zblind.riberasistemas.com. Solo te mando lo que tú activas (alertas y resumen) y nunca te pido tu frase ni dinero.',
-    'somos nosotros. Esta web es zblind.riberasistemas.com. En Telegram, el de verdad es @ZblindBot, y nunca pide tu frase ni dinero.');
+  .replace('soy yo, @ZblindBot, y mi web es zblind.org. Solo te mando lo que tú activas (alertas y resumen) y nunca te pido tu frase ni dinero.',
+    'somos nosotros. Esta web es zblind.org. En Telegram, el de verdad es @ZblindBot, y nunca pide tu frase ni dinero.');
