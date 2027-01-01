@@ -27,6 +27,11 @@ test('web: ningún enlace interno roto', () => {
   }
 });
 
+test('web: la imagen de vista previa existe', () => {
+  const img = html('').match(/og:image" content="([^"]+)"/)[1];
+  assert.ok(img.startsWith(WEB) && existsSync(join(dir, img.slice(WEB.length))), img);
+});
+
 test('web: sin frases de chat, emojis ni huecos sin rellenar', () => {
   for (const r of paginas) {
     const cuerpo = html(r);
