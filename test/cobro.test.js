@@ -104,6 +104,9 @@ test('cobrar: 20 dólares → concepto → dirección → QR; se recuerda la dir
   assert.equal(s.photos.length, 2);
   assert.match(s.last(), /Olvidar mi dirección|enlace de pago/);
   assert.match(s.photos[1].params.caption, /1,25 ZEC/);
+  // Tres decimales en ZEC no son miles: «0,125» es un octavo de ZEC, no 125
+  await s.msg('/cobrar 0,125');
+  assert.match(s.photos[2].params.caption, /<b>0,125 ZEC/);
   await s.msg('/borrar_mis_datos confirmar');
   assert.equal(await s.db.kvGet('cobro_dir:7'), null);
 });

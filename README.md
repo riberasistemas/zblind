@@ -2,9 +2,9 @@
 
 [![pruebas](https://github.com/riberasistemas/zblind/actions/workflows/pruebas.yml/badge.svg)](https://github.com/riberasistemas/zblind/actions/workflows/pruebas.yml) [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green)](LICENSE)
 
-**Zblind** es un bot de Telegram gratuito y de código abierto que enseña **Zcash desde cero** a hispanohablantes y les ayuda a no caer en copias falsas. Sin Premium, sin publicidad y sin consejos de inversión.
+**Zblind** es una web y un bot de Telegram, gratuitos y de código abierto, que enseñan **Zcash desde cero** a hispanohablantes y les ayudan a no caer en copias falsas. Sin Premium, sin publicidad y sin consejos de inversión.
 
-👉 **Pruébalo:** [@ZblindBot](https://t.me/ZblindBot?start=github) · 🇬🇧 [In English](#english)
+👉 **Pruébalo:** [en la web](https://zblind.riberasistemas.com), sin registro, o en Telegram: [@ZblindBot](https://t.me/ZblindBot?start=github) · 🇬🇧 [In English](#english)
 
 ## Por qué existe
 

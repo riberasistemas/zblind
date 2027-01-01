@@ -291,7 +291,9 @@ export function createBot({ api, db, cfg, clock = Date.now, ai = null, data = { 
     let cur = /\b(zec|zcash)\b/.test(t) ? null : currencyIn(t);
     if (!cur && /€/.test(t)) cur = { currency: 'EUR', currencyName: 'euros' };
     if (!cur && /\$/.test(t)) cur = own.currency === 'EUR' ? { currency: 'USD', currencyName: 'dólares' } : { currency: own.currency, currencyName: own.currencyName };
-    if (!cur) return n <= 21e6 ? { zec: n } : null;
+    // En ZEC, una sola coma o punto es siempre decimal: «0,125» son 0,125 ZEC, no 125 (parseNumber lo toma por miles)
+    const z = /^\d+[.,]\d+$/.test(num[0]) ? Number(num[0].replace(',', '.')) : n;
+    if (!cur) return z > 0 && z <= 21e6 ? { zec: z } : null;
     const rate = (await prices('ZEC'))?.[cur.currency];
     if (!rate) return { error: true };
     return { zec: Math.round((n / rate) * 1e8) / 1e8, fiat: { amount: n, ...cur } };

@@ -5,5 +5,6 @@
   "type": "module",
   "license": "MIT",
   "engines": { "node": ">=22.13" },
-  "scripts": { "test": "node --test", "deploy": "wrangler deploy", "logs": "wrangler tail" }
+  "scripts": { "test": "node --test", "web:publicar": "npm run web && wrangler deploy --config web/wrangler.toml",
+    "web": "node scripts/web.js", "deploy": "wrangler deploy", "logs": "wrangler tail" }
 }

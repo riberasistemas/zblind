@@ -26,6 +26,7 @@ export const OFFICIAL_SITES = {
   'leodex.io': 'LeoDex',
   'zcashexplorer.app': 'el explorador de bloques de Zcash',
   'zcashinfo.com': 'Zcash Info',
+  'zblind.riberasistemas.com': 'Zblind (el curso y las herramientas)',
   'zcashesp.com': 'la comunidad Zcash en Español (blog y vídeos en español)',
 };
 
@@ -91,7 +92,7 @@ const NAME_INFO = {
   vultisig: 'es una cartera que está en la lista oficial de z.cash.',
   zechub: 'es la wiki de la comunidad de Zcash.',
   zcash: 'el directorio oficial de carteras está en z.cash/ecosystem, y nadie de Zcash te escribirá por privado para ayudarte con tu cartera.',
-  zblind: 'soy yo, @ZblindBot. Solo te mando lo que tú activas (alertas y resumen) y nunca te pido tu frase ni dinero.',
+  zblind: 'soy yo, @ZblindBot, y mi web es zblind.riberasistemas.com. Solo te mando lo que tú activas (alertas y resumen) y nunca te pido tu frase ni dinero.',
 };
 const NAME_LABEL = { zodl: 'Zodl', zashi: 'Zashi (ahora Zodl)', zingo: 'Zingo!', edge: 'Edge', keystone: 'Keystone', unstoppable: 'Unstoppable', vizor: 'Vizor', vultisig: 'Vultisig', zechub: 'ZecHub', zcash: 'Zcash', zblind: 'Zblind' };
 

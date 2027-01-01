@@ -1,0 +1,10 @@
+# La web de Zblind: archivos fijos, sin código en el servidor ni base de datos. Publicar: npm run web:publicar
+name = "zblind-web"
+compatibility_date = "2026-10-01"
+workers_dev = false
+preview_urls = false
+routes = [ { pattern = "zblind.riberasistemas.com", custom_domain = true } ]
+
+[assets]
+directory = "./dist"
+not_found_handling = "404-page"

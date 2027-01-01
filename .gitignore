@@ -7,3 +7,4 @@ marketing/reel/*.wav
 .env.*
 marketing/MENSAJES_*.md
 .DS_Store
+web/dist/
