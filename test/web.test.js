@@ -27,6 +27,13 @@ test('web: ningún enlace interno roto', () => {
   }
 });
 
+test('web: el mapa lista cada página con su dirección principal, y robots.txt lo señala', () => {
+  const mapa = [...readFileSync(join(dir, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.deepEqual(mapa, paginas.map((r) => html(r).match(/rel="canonical" href="([^"]+)"/)[1]));
+  assert.equal(new Set(mapa).size, mapa.length);
+  assert.match(readFileSync(join(dir, 'robots.txt'), 'utf8'), new RegExp(`^Sitemap: ${WEB}sitemap.xml$`, 'm'));
+});
+
 test('web: la imagen de vista previa existe', () => {
   const img = html('').match(/og:image" content="([^"]+)"/)[1];
   assert.ok(img.startsWith(WEB) && existsSync(join(dir, img.slice(WEB.length))), img);

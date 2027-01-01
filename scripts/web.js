@@ -209,6 +209,10 @@ ${c.html}</div>
   writeFileSync(join(destino, '_headers'), `/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: no-referrer\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()\n  Strict-Transport-Security: max-age=31536000\n`);
   writeFileSync(join(destino, 'manifest.webmanifest'), JSON.stringify({ name: 'Zblind, Zcash en español', short_name: 'Zblind', lang: 'es', start_url: './', scope: './', display: 'standalone', background_color: '#0c0c0e', theme_color: '#0c0c0e', icons: [192, 512].map((s) => ({ src: `iconos/zblind-${s}.png`, sizes: `${s}x${s}`, type: 'image/png' })) }));
 
+  // Para buscadores e IA: la lista de páginas, sacada de las que se generan, y dónde encontrarla
+  writeFileSync(join(destino, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${P.map(([r]) => `  <url><loc>${WEB}${r}</loc></url>`).join('\n')}\n</urlset>\n`);
+  writeFileSync(join(destino, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${WEB}sitemap.xml\n`);
+
   // Sin conexión: primero la red, para no enseñar consejos viejos; si no hay, la última copia guardada
   const rutas = ['manifest.webmanifest', 'app.js', 'estilo.css', 'ondas.svg', 'textos.js', 'fuentes/JetBrainsMono-Bold.woff', 'iconos/zblind-192.png', ...[...MODULOS, 'region'].map((m) => `src/${m}.js`), ...P.map(([r]) => r || './')];
   const huella = createHash('sha256');
