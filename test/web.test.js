@@ -43,6 +43,11 @@ test('web: cada página tiene título y descripción propios, y la de error no s
   assert.doesNotMatch(error, /rel="canonical"/);
 });
 
+test('web: no presume de código abierto ni de licencia; basta el enlace del pie', () => {
+  for (const r of paginas) assert.doesNotMatch(html(r), /código abierto|licencia (BSD|MIT)/i, r || 'portada');
+  assert.match(html(''), /github\.com\/riberasistemas\/zblind">Código en GitHub/);
+});
+
 test('web: la imagen de vista previa existe', () => {
   const img = html('').match(/og:image" content="([^"]+)"/)[1];
   assert.ok(img.startsWith(WEB) && existsSync(join(dir, img.slice(WEB.length))), img);

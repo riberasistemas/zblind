@@ -95,7 +95,7 @@ ${cuerpo.replaceAll('{{raiz}}', raiz)}
 </main>
 <div class="cenefa"></div>
 <footer class="banda"><div>
-<p>Zblind enseña Zcash en español, gratis y con código abierto. Da información y formación, nunca consejos de inversión.</p>
+<p>Zblind enseña Zcash en español y gratis. Da información y formación, nunca consejos de inversión.</p>
 <p class="enlaces">${GUIAS.map((g) => `<a href="${raiz}${g.ruta}">${g.menu}</a>`).join('')}<a href="${raiz}apoyar/">Apoya Zblind</a><a href="${raiz}acerca/">Qué es y qué hace con tus datos</a><a href="https://github.com/riberasistemas/zblind">Código en GitHub</a><a href="https://t.me/ZblindBot">Zblind en Telegram</a><a href="https://zcashesp.com">Zcash en Español</a></p>
 </div></footer>
 </body>
@@ -141,7 +141,7 @@ export function construye(destino = join(AQUI, 'web/dist')) {
 <div class="veredicto" id="veredicto"><div class="sello" aria-hidden="true">${SELLO.duda}${SELLO.ok}${SELLO.red}</div><p class="espera">Aquí verás si tiene señales de estafa y por qué.</p>${SALIDA}</div></div>`;
 
   pon({
-    ruta: '', titulo: 'Zblind, Zcash desde cero en español', resumen: 'Curso gratis de Zcash en español para principiantes: diez lecciones cortas, sin registro y con código abierto.',
+    ruta: '', titulo: 'Zblind, Zcash desde cero en español', resumen: 'Curso gratis de Zcash en español para principiantes: diez lecciones cortas, sin registro y desde cero.',
     cuerpo: `<section class="portada banda"><div><h1>Aprende Zcash desde cero</h1><div class="dentro"><div class="lema"><p>Diez lecciones de un minuto, en español claro. Gratis, sin registro y para quien no sabe nada del tema.</p>
 <div class="botones"><a class="boton" id="empezar" href="{{raiz}}${curso[0].ruta}">Empezar el curso</a></div></div>
 ${PAGO}</div></div></section>
@@ -183,7 +183,7 @@ ${c.html}</div>
     cuerpo: `<section class="banda precio"><h1>¿Cuánto vale 1 ZEC?</h1>${SIN_JS}<div class="tapada" id="tapada" aria-hidden="true"></div>${SALIDA}
 <form id="precio"><label for="pais">Tu país</label><select id="pais"></select><button id="ver">Destapar el precio</button></form>
 <p class="nota">Al pulsar, tu navegador pide el precio a Coinbase, que puede ver tu dirección de internet.</p></section>` });
-  pon({ ruta: 'apoyar/', activo: 'apoyar/', titulo: 'Apoya Zblind · Zcash en español', resumen: 'Zblind es gratis y de código abierto. Apóyalo en ZEC blindado, en ETH o dólares digitales, o sin dinero.',
+  pon({ ruta: 'apoyar/', activo: 'apoyar/', titulo: 'Apoya Zblind · Zcash en español', resumen: 'Zblind es gratis y sin publicidad. Apóyalo en ZEC blindado, en ETH o dólares digitales, o sin dinero.',
     cuerpo: `<section class="banda"><h1>Apoya Zblind</h1><p class="entrada">El curso y las herramientas son gratis para todos, sin anuncios. Lo que se aporta paga tiempo: poner al día las lecciones cuando cambia Zcash, escribir otras nuevas y contestar a la gente.</p>
 <div class="caja aporta"><div class="tique"><h2>En ZEC, blindado</h2><p>De tu cartera a la nuestra, sin intermediarios. Si pagas desde una dirección blindada, no se ve quién eres. El importe puede sumar en el total público de ZecFund.</p>${SIN_JS}
 <div id="aporta" data-dir="${DONAR}" hidden><fieldset class="tramos"><legend>¿Cuánto?</legend>${['0,01', '0,05', '0,1', ''].map((v, i) => `<input type="radio" name="tramo" id="tramo${i}" value="${v}"${i === 1 ? ' checked' : ''}><label for="tramo${i}">${v ? `${v} ZEC` : 'Lo elijo yo'}</label>`).join('')}</fieldset>
@@ -194,11 +194,11 @@ ${c.html}</div>
 <li><a href="${GIVETH}">Página en Giveth</a><span>En ETH o dólares digitales. <b data-hasta="2027-01-10T23:59:59Z" hidden>Hasta el 10 de enero estamos en su ronda de invierno, donde cuenta mucho cuánta gente apoya, aunque sea con poco.</b></span></li>
 <li><a href="https://github.com/riberasistemas/zblind/issues">Aporta sin dinero</a><span>Corrige una lección, avisa de un fallo o propón un tema en GitHub.</span></li></ul>
 <p class="nota">Es un donativo: no da derecho a nada a cambio y no se puede devolver. Antes de enviar, comprueba la dirección.</p></div></div></section>` });
-  pon({ ruta: 'acerca/', titulo: 'Qué es Zblind y qué hace con tus datos', resumen: 'Zblind es un proyecto educativo gratuito y de código abierto sobre Zcash en español. La web no tiene cuentas, publicidad ni contadores.',
-    cuerpo: `<section class="banda"><div class="texto"><h1>Qué es Zblind</h1><p>Un proyecto educativo, gratuito y de código abierto, para que cualquiera pueda entender Zcash en español empezando desde cero. Sin publicidad, sin versión de pago y sin recomendarte qué comprar.</p>
+  pon({ ruta: 'acerca/', titulo: 'Qué es Zblind y qué hace con tus datos', resumen: 'Zblind es un proyecto educativo gratuito sobre Zcash en español. La web no tiene cuentas, publicidad ni contadores.',
+    cuerpo: `<section class="banda"><div class="texto"><h1>Qué es Zblind</h1><p>Un proyecto educativo y gratuito para que cualquiera pueda entender Zcash en español empezando desde cero. Sin publicidad, sin versión de pago y sin recomendarte qué comprar.</p>
 <h2>Tus datos</h2><ul><li>No hay cuentas, publicidad, cookies ni contadores de visitas.</li><li>Tu avance en el curso y tu país se guardan solo en tu navegador. Si borras los datos del sitio, desaparecen.</li><li>Lo que pegas en el comprobador y los datos de tus cobros no salen de tu aparato.</li><li>El precio se pide a Coinbase, solo cuando lo pides tú. Coinbase puede ver tu dirección de internet.</li><li>Como en cualquier web, el servidor que la aloja ve tu dirección de internet al entregarte la página.</li></ul>
 <h2>También en Telegram</h2><p>El bot <a href="https://t.me/ZblindBot">@ZblindBot</a> tiene el mismo curso y añade alertas de precio, un resumen diario y preguntas libres. La web funciona aunque Telegram no lo haga.</p>
-<h2>Ayudar</h2><p>El código tiene licencia BSD: puedes copiarlo, mejorarlo o montar tu propia versión. Si ves un error, <a href="https://github.com/riberasistemas/zblind/issues">cuéntanoslo en GitHub</a>.</p></div></section>` });
+<h2>Ayudar</h2><p>Si ves un error, <a href="https://github.com/riberasistemas/zblind/issues">cuéntanoslo en GitHub</a>.</p></div></section>` });
 
   // --- escribir ---
   rmSync(destino, { recursive: true, force: true });
