@@ -34,6 +34,15 @@ test('web: el mapa lista cada página con su dirección principal, y robots.txt 
   assert.match(readFileSync(join(dir, 'robots.txt'), 'utf8'), new RegExp(`^Sitemap: ${WEB}sitemap.xml$`, 'm'));
 });
 
+test('web: cada página tiene título y descripción propios, y la de error no sale en buscadores', () => {
+  const de = (r, re) => html(r).match(re)[1];
+  for (const re of [/<title>([^<]+)</, /name="description" content="([^"]+)"/]) assert.equal(new Set(paginas.map((r) => de(r, re))).size, paginas.length);
+  for (const r of paginas) { const n = de(r, /name="description" content="([^"]+)"/).length; assert.ok(n >= 90 && n <= 160, `${r || 'portada'}: ${n}`); }
+  const error = readFileSync(join(dir, '404.html'), 'utf8');
+  assert.match(error, /name="robots" content="noindex"/);
+  assert.doesNotMatch(error, /rel="canonical"/);
+});
+
 test('web: la imagen de vista previa existe', () => {
   const img = html('').match(/og:image" content="([^"]+)"/)[1];
   assert.ok(img.startsWith(WEB) && existsSync(join(dir, img.slice(WEB.length))), img);
@@ -77,7 +86,7 @@ test('web: las líneas de una lección pasan a listas, pasos y subtítulos', () 
 });
 
 test('web: su propia dirección es oficial y las imitaciones no', () => {
-  assert.equal(analyze(WEB).verdict, 'ok');
+  for (const t of [WEB, 'https://www.zblind.org']) assert.equal(analyze(t).verdict, 'ok', t);
   for (const t of ['https://zblind-riberasistemas.com', 'https://zblind.riberasistemas.com.premios.xyz', 'https://zblind.org.premios.xyz', 'https://zblind.com', 'https://zbIind.org']) assert.equal(analyze(t).verdict, 'red', t);
 });
 

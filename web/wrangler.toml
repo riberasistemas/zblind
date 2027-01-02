@@ -3,8 +3,8 @@ name = "zblind-web"
 compatibility_date = "2026-10-01"
 workers_dev = false
 preview_urls = false
-# La segunda es la dirección antigua: sigue abierta para no romper enlaces.
-routes = [ { pattern = "zblind.org", custom_domain = true }, { pattern = "zblind.riberasistemas.com", custom_domain = true } ]
+# La última es la dirección antigua: sigue abierta para no romper enlaces.
+routes = [ { pattern = "zblind.org", custom_domain = true }, { pattern = "www.zblind.org", custom_domain = true }, { pattern = "zblind.riberasistemas.com", custom_domain = true } ]
 
 [assets]
 directory = "./dist"

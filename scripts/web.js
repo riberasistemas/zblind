@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { LESSONS, LESSON_DOLARES, LESSON_CUANTICA, PRIVACY_GUIDE, SAPLING_PAUSA } from '../src/lessons.js';
 import { LESSON_COPIAS } from '../src/copias.js';
 import { CAMBIOS } from '../web/textos.js';
+import { GUIAS, RESUMENES } from './guias.js';
 import { ONDAS, DEFS, EXTRA, LECCION, SELLO, ESLABON, pago } from './dibujos.js';
 
 const conf = (k) => readFileSync(join(resolve(dirname(fileURLToPath(import.meta.url)), '..'), 'wrangler.toml'), 'utf8').match(new RegExp(`^${k} = "([^"]+)"`, 'm'))[1];
@@ -63,7 +64,7 @@ const PAGO = `<div class="pago"><fieldset><legend>El mismo pago, visto desde fue
 <dl>${FILAS.map(([k, v]) => `<div><dt>${k}</dt><dd><span class="ab">${v}</span><span class="ce tapa"><span class="oculto">no se ve</span></span></dd></div>`).join('')}</dl>
 <p class="ab">Cualquiera puede ver quién paga, a quién y cuánto.</p><p class="ce">Se ve que ha habido un pago. No quién, a quién ni cuánto.</p></div>`;
 
-function pagina({ ruta, titulo, resumen, cuerpo, activo = '', leccion = '', js = true }) {
+function pagina({ ruta, titulo, resumen, cuerpo, activo = '', leccion = '', js = true, indexar = true }) {
   const raiz = '../'.repeat(ruta.split('/').filter(Boolean).length) || './';
   const nav = [['curso/', 'Curso'], ['comprobar/', '¿Es una copia?'], ['cobrar/', 'Cobrar en ZEC'], ['precio/', 'Precio']];
   const apoyar = `<a class="apoyar" href="${raiz}apoyar/"${activo === 'apoyar/' ? ' aria-current="page"' : ''}>Apoyar</a>`;
@@ -77,7 +78,7 @@ function pagina({ ruta, titulo, resumen, cuerpo, activo = '', leccion = '', js =
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'self' https://api.coinbase.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta property="og:title" content="${titulo}"><meta property="og:description" content="${plano(resumen).replace(/"/g, '&quot;')}"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES">
-<link rel="canonical" href="${WEB}${ruta}"><meta property="og:url" content="${WEB}${ruta}"><meta property="og:image" content="${WEB}iconos/vista-previa.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><meta property="og:image:alt" content="Zblind: aprende Zcash desde cero, en español"><meta name="twitter:card" content="summary_large_image">
+${indexar ? `<link rel="canonical" href="${WEB}${ruta}"><meta property="og:url" content="${WEB}${ruta}">` : '<meta name="robots" content="noindex">'}<meta property="og:image" content="${WEB}iconos/vista-previa.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><meta property="og:image:alt" content="Zblind: aprende Zcash desde cero, en español"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0c0c0e">
 <link rel="icon" href="${raiz}iconos/zblind-192.png"><link rel="apple-touch-icon" href="${raiz}iconos/zblind-192.png">
 <link rel="manifest" href="${raiz}manifest.webmanifest">
@@ -95,7 +96,7 @@ ${cuerpo.replaceAll('{{raiz}}', raiz)}
 <div class="cenefa"></div>
 <footer class="banda"><div>
 <p>Zblind enseña Zcash en español, gratis y con código abierto. Da información y formación, nunca consejos de inversión.</p>
-<p class="enlaces"><a href="${raiz}apoyar/">Apoya Zblind</a><a href="${raiz}acerca/">Qué es y qué hace con tus datos</a><a href="https://github.com/riberasistemas/zblind">Código en GitHub</a><a href="https://t.me/ZblindBot">Zblind en Telegram</a><a href="https://zcashesp.com">Zcash en Español</a></p>
+<p class="enlaces">${GUIAS.map((g) => `<a href="${raiz}${g.ruta}">${g.menu}</a>`).join('')}<a href="${raiz}apoyar/">Apoya Zblind</a><a href="${raiz}acerca/">Qué es y qué hace con tus datos</a><a href="https://github.com/riberasistemas/zblind">Código en GitHub</a><a href="https://t.me/ZblindBot">Zblind en Telegram</a><a href="https://zcashesp.com">Zcash en Español</a></p>
 </div></footer>
 </body>
 </html>
@@ -148,21 +149,25 @@ ${PAGO}</div></div></section>
 <section class="banda"><h2>Cada lección cierra un bloque</h2><p class="entrada">Empieza por la primera aunque no hayas tenido nunca una criptomoneda. Cuando leas las diez, la cadena quedará completa.</p>${cadena}</section>
 <section class="banda ocre"><h2>¿Te ha llegado algo raro?</h2><p class="entrada">Lo comparamos con la lista oficial de Zcash y buscamos las señales típicas de estafa. No sale de tu aparato.</p>${COMPROBADOR}</section>
 <section class="banda"><div class="cobro"><div><h2>Que te paguen en ZEC</h2><p class="entrada">Pon el importe y el concepto, y enseña el código QR. El dinero va de cartera a cartera: nosotros no lo tocamos.</p><a class="boton" href="{{raiz}}cobrar/">Hacer un cobro</a></div><div class="marco">${LECCION[5]()}</div></div></section>
+<section class="banda"><h2>Dos guías para leer con calma</h2><ul class="extras dos">${GUIAS.map((g) => `<li><a href="{{raiz}}${g.ruta}"><span class="marco">${LECCION[g.dib]()}</span><span>${g.h1}</span></a></li>`).join('')}</ul></section>
 <section class="banda"><h2>Para seguir</h2>${listaExtra}</section>
 <section class="banda apoyo"><div><h2>Mantén Zblind libre</h2><p class="entrada">No hay anuncios ni versión de pago. Lo sostiene quien decide aportar, y no hace falta dar tu nombre.</p></div><a class="boton" href="{{raiz}}apoyar/">Apoyar Zblind</a></section>`,
   });
 
-  pon({ ruta: 'curso/', activo: 'curso/', titulo: 'Curso de Zcash desde cero · Zblind', resumen: 'Las diez lecciones del curso de Zcash en español y las lecciones extra.',
+  pon({ ruta: 'curso/', activo: 'curso/', titulo: 'Curso de Zcash desde cero · Zblind', resumen: RESUMENES['curso/'],
     cuerpo: `<section class="banda"><h1>Zcash desde cero</h1><p class="entrada">Diez lecciones de un minuto. Cada una que lees cierra su bloque, y tu avance se guarda solo en este aparato.</p>${cadena}</section><section class="banda"><h2>Lecciones extra</h2>${listaExtra}</section>` });
 
   curso.forEach((c, i) => pon({
-    ruta: c.ruta, activo: 'curso/', leccion: c.n, titulo: `${c.t} · Curso de Zcash`, resumen: `Lección ${c.n} de ${curso.length} del curso gratis de Zcash en español: ${c.t}`,
+    ruta: c.ruta, activo: 'curso/', leccion: c.n, titulo: `${c.t} · Curso de Zcash`, resumen: RESUMENES[c.n],
     cuerpo: `<div class="banda"><div class="lectura">${tira(c.n)}<article><div class="lamina">${dibujo(c)}</div><div class="texto"><p class="paso">Lección ${c.n} de ${curso.length}</p><h1>${c.t}</h1>
 ${c.html}</div>
 <div class="sigue">${curso[i + 1] ? sigue(curso[i + 1], 'Siguiente lección') : sigue(extras[1], 'Has terminado el curso. Ahora, la práctica')}${curso[i + 1] ? '' : '<p class="gracias">¿Te ha servido? <a href="{{raiz}}apoyar/">Ayuda a que siga siendo gratis</a>.</p>'}${i ? `<a class="antes" href="{{raiz}}${curso[i - 1].ruta}">Anterior: ${curso[i - 1].t}</a>` : ''}</div></article></div></div>`,
   }));
-  extras.forEach((c) => pon({ ruta: c.ruta, activo: 'curso/', titulo: `${c.t} · Zblind`, resumen: `${c.t}. Lección extra del curso gratis de Zcash en español.`,
+  extras.forEach((c) => pon({ ruta: c.ruta, activo: 'curso/', titulo: `${c.t} · Zblind`, resumen: RESUMENES[c.ruta],
     cuerpo: `<div class="banda"><div class="lectura">${tira(0)}<article><div class="lamina">${dibujo(c)}</div><div class="texto"><p class="paso">Lección extra</p><h1>${c.t}</h1>\n${c.html}</div></article></div></div>` }));
+
+  GUIAS.forEach((g) => pon({ ruta: g.ruta, titulo: g.titulo, resumen: g.resumen,
+    cuerpo: `<div class="banda"><div class="lectura">${tira(0)}<article><div class="lamina">${LECCION[g.dib]()}</div><div class="texto"><p class="paso">Guía</p><h1>${g.h1}</h1>\n${g.html}</div></article></div></div>` }));
 
   pon({ ruta: 'comprobar/', activo: 'comprobar/', titulo: '¿Es una copia o una estafa? · Zblind', resumen: 'Pega un enlace, una cuenta o un mensaje sobre Zcash y mira si tiene señales de estafa. No sale de tu aparato.',
     cuerpo: `<section class="banda ocre"><h1>¿Es esto una copia?</h1><p class="entrada">Pega lo que te parezca sospechoso: un enlace, una cuenta de Telegram, una dirección de Zcash o el mensaje entero. También vale solo un nombre, como «zodl».</p>${COMPROBADOR}
@@ -174,7 +179,7 @@ ${c.html}</div>
 <label for="concepto">Concepto, si quieres <small>Lo verá quien paga. Por ejemplo, «Clase de inglés».</small></label><input id="concepto" maxlength="80"><div><button>Hacer el código</button></div></form>
 <p class="nota">Si pones el importe en tu moneda, pedimos el precio a Coinbase. Lo demás no sale de tu aparato.</p></div>
 <div class="tique"><div id="previa"><p class="paso">Vas a pedir</p><p class="cifra" id="p-importe">importe libre</p><p id="p-concepto"></p><p id="p-direccion">Falta tu dirección</p></div>${SALIDA}</div></div></section>` });
-  pon({ ruta: 'precio/', activo: 'precio/', titulo: 'Precio de Zcash en tu moneda · Zblind', resumen: 'Cuánto vale hoy 1 ZEC en euros, dólares, pesos o soles.',
+  pon({ ruta: 'precio/', activo: 'precio/', titulo: 'Precio de Zcash en tu moneda · Zblind', resumen: RESUMENES['precio/'],
     cuerpo: `<section class="banda precio"><h1>¿Cuánto vale 1 ZEC?</h1>${SIN_JS}<div class="tapada" id="tapada" aria-hidden="true"></div>${SALIDA}
 <form id="precio"><label for="pais">Tu país</label><select id="pais"></select><button id="ver">Destapar el precio</button></form>
 <p class="nota">Al pulsar, tu navegador pide el precio a Coinbase, que puede ver tu dirección de internet.</p></section>` });
@@ -204,7 +209,7 @@ ${c.html}</div>
   writeFileSync(join(destino, 'src/region.js'), REGION);
   writeFileSync(join(destino, 'ondas.svg'), ONDAS);
   // Página de «no existe»: puede salir en cualquier ruta, así que sus enlaces parten de la raíz
-  writeFileSync(join(destino, '404.html'), pagina({ ruta: '', titulo: 'Página no encontrada · Zblind', resumen: 'Esta página no existe.', js: false,
+  writeFileSync(join(destino, '404.html'), pagina({ ruta: '', titulo: 'Página no encontrada · Zblind', resumen: 'Esta página no existe.', js: false, indexar: false,
     cuerpo: '<section class="banda"><h1>Esta página no existe</h1><p class="entrada">Puede que el enlace esté mal escrito o que hayamos movido la página.</p><p class="entrada"><a class="boton" href="{{raiz}}curso/">Ir al curso</a></p></section>' }).replaceAll('="./', '="/'));
   writeFileSync(join(destino, '_headers'), `/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: no-referrer\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()\n  Strict-Transport-Security: max-age=31536000\n`);
   writeFileSync(join(destino, 'manifest.webmanifest'), JSON.stringify({ name: 'Zblind, Zcash en español', short_name: 'Zblind', lang: 'es', start_url: './', scope: './', display: 'standalone', background_color: '#0c0c0e', theme_color: '#0c0c0e', icons: [192, 512].map((s) => ({ src: `iconos/zblind-${s}.png`, sizes: `${s}x${s}`, type: 'image/png' })) }));

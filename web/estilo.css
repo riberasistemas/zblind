@@ -110,6 +110,7 @@ li+li .leida .bloque::before{background:var(--n)}
 .cobro .entrada{margin-bottom:26px}.cobro .marco svg{width:100%;height:auto;max-height:300px}
 .extras{list-style:none;padding:0;margin-top:30px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--l)}
 .extras li+li{border-left:1px solid var(--l)}
+.extras.dos{grid-template-columns:repeat(2,minmax(0,1fr))}
 .extras a{display:flex;flex-direction:column;gap:16px;height:100%;padding:22px;color:var(--b);text-decoration:none;font-size:18px;line-height:1.35}
 .extras a:hover{background:var(--c);color:var(--n)}
 .extras svg{width:100%;height:130px}
